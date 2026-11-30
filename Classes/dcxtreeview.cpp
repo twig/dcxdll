@@ -1802,15 +1802,15 @@ LRESULT DcxTreeView::ParentMessage(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL
 		}
 		break;
 
-#ifdef USE_CUSTOM_TREE_DRAWING
-		case TVN_ITEMEXPANDING:
-		{
-			// disables redraw to stop flicker with bkg image.
-			if (isExStyle(WindowExStyle::Transparent))
-				setRedraw(FALSE);
-		}
-		break;
-#endif
+//#ifdef USE_CUSTOM_TREE_DRAWING
+//		case TVN_ITEMEXPANDING:
+//		{
+//			// disables redraw to stop flicker with bkg image.
+//			if (isExStyle(WindowExStyle::Transparent))
+//				setRedraw(FALSE);
+//		}
+//		break;
+//#endif
 
 		case TVN_ITEMEXPANDED:
 		{
@@ -1820,16 +1820,16 @@ LRESULT DcxTreeView::ParentMessage(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL
 				execAliasEx(TEXT("collapse,%u,%s"), getUserID(), getPathFromItem(lpnmtv->itemNew.hItem).to_chr());
 			else if (dcx_testflag(lpnmtv->action, TVE_EXPAND))
 				execAliasEx(TEXT("expand,%u,%s"), getUserID(), getPathFromItem(lpnmtv->itemNew.hItem).to_chr());
-
-#ifdef USE_CUSTOM_TREE_DRAWING
-			// re-enables redraw & updates.
-			if (isExStyle(WindowExStyle::Transparent))
-			{
-				setRedraw(TRUE);
-				InvalidateRect(m_Hwnd, nullptr, FALSE);
-				//UpdateWindow(m_Hwnd);
-			}
-#endif
+//
+//#ifdef USE_CUSTOM_TREE_DRAWING
+//			// re-enables redraw & updates.
+//			if (isExStyle(WindowExStyle::Transparent))
+//			{
+//				setRedraw(TRUE);
+//				InvalidateRect(m_Hwnd, nullptr, FALSE);
+//				//UpdateWindow(m_Hwnd);
+//			}
+//#endif
 
 			bParsed = TRUE;
 		}
@@ -1897,8 +1897,9 @@ LRESULT DcxTreeView::ParentMessage(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL
 					{
 						if (clr == lpntvcd->clrText)
 						{
-							lpntvcd->clrText ^= 1; // make sure they dont match for later on when we TransparentBlt, clr xor 1, if bit 1 is set, make it zero, otherwise make it 1
+							//lpntvcd->clrText ^= 1; // make sure they dont match for later on when we TransparentBlt, clr xor 1, if bit 1 is set, make it zero, otherwise make it 1
 							// should we do RGB(R-1,G-1,B-1) ?
+							lpntvcd->clrText = RGB(gsl::narrow_cast<LONG>(GetRValue(lpntvcd->clrText)) - 1, gsl::narrow_cast<LONG>(GetGValue(lpntvcd->clrText)) - 1, gsl::narrow_cast<LONG>(GetBValue(lpntvcd->clrText)) - 1);
 						}
 					}
 				}
