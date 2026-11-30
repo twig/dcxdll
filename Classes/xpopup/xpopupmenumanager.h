@@ -78,6 +78,15 @@ struct DcxMenuItemGroup
 	operator bool() const noexcept {
 		return (m_ID > 0 /*&& !m_GroupIDs.empty()*/);
 	}
+
+	DcxMenuItemGroup() = default;
+
+	DcxMenuItemGroup(const UINT& m_ID, const VectorOfGroupIDs& m_GroupIDs)
+		: m_ID(m_ID), m_GroupIDs(m_GroupIDs)
+	{
+	}
+
+	bool operator==(const DcxMenuItemGroup& other) const = default;
 };
 
 using VectorOfMenuItemGroups = std::vector<DcxMenuItemGroup>;
@@ -294,7 +303,13 @@ public:
 	static const bool isMenuBarMenu(_In_opt_ const HMENU hMenu, _In_opt_ const HMENU hMatch);
 	const bool isItemValid(_In_opt_ const XPopupMenuItem* const pItem) const noexcept;
 	static constexpr bool isPatched(void) noexcept { return false; };
-
+	static bool isAMenuOpen() noexcept
+	{
+		GUITHREADINFO gui{};
+		gui.cbSize = sizeof(GUITHREADINFO);
+		GetGUIThreadInfo(GetThreadId(GetCurrentThread()), &gui);
+		return dcx_testflag(gui.flags,GUI_INMENUMODE);
+	}
 	static void LoadPopupsFromXML(const TiXmlElement *const popups, const TiXmlElement *popup, const TString &popupName, const TString &popupDataset);
 	static const bool LoadPopupItemsFromXML(XPopupMenu *menu, HMENU hMenu, const TiXmlElement *const items);
 

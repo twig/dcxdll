@@ -1450,6 +1450,14 @@ int XPopupMenu::getMenuItemPossibleValue(HWND mHwnd, HMENU hMenu, UINT mID) cons
 	return uValue;
 }
 
+XPMENUBAR& XPopupMenu::getMenuBarSettings(HWND hFore) noexcept
+{
+	if (const auto d = Dcx::Dialogs.getDialogByHandle(hFore); d)
+		return d->getMenubarSettings();
+
+	return Dcx::XMenubar.m_Settings;
+}
+
 HMENU XPopupMenu::CommandIDToPath(_In_ UINT mID, _Out_ TString& tsPath, _In_opt_ HMENU hMenu) const
 {
 	MENUITEMINFO mii{};
@@ -1773,10 +1781,42 @@ bool XPopupMenu::DrawBorder(_In_opt_ HWND hWnd, _In_opt_ HDC hdc) const noexcept
 		//}
 		//else {
 			// make window rect zero based.
+
 		::OffsetRect(&rect, -rect.left, -rect.top);
 
 		//exclude non border area from drawing.
 		::ExcludeClipRect(hdc, rect.left + borderXThiness, rect.top + borderYThiness, rect.right - borderXThiness, rect.bottom - borderYThiness);
+
+		auto hFore = GetForegroundWindow();
+		if (getMenuBarSettings(hFore).m_bMergeWindowBarAndMenu)
+		{
+			if (XPopupMenuManager::getFirstWin() == hWnd)
+			{
+				if (HMENU hBar = GetMenu(hFore); hBar)
+				{
+					for (UINT nID{ 0 }, nState{}; (nState = GetMenuState(hBar, nID, MF_BYPOSITION)) != -1; ++nID)
+					{
+						if (dcx_testflag(nState, MF_HILITE))
+						{
+							MENUBARINFO mbi{};
+							mbi.cbSize = sizeof(MENUBARINFO);
+							if (GetMenuBarInfo(hFore, OBJID_MENU, nID + 1, &mbi))
+							{
+								MapWindowRect(hFore, hWnd, &mbi.rcBar);
+								const int w = (mbi.rcBar.right - mbi.rcBar.left);
+								RECT rcExcludeJoin = rect;
+								rcExcludeJoin.left++;
+								rcExcludeJoin.right = rect.left + w;
+								rcExcludeJoin.bottom = rect.top + borderYThiness;
+								Dcx::FillRectColour(hdc, &rcExcludeJoin, getColor(MenuColours::XPMC_BACKGROUND));
+								::ExcludeClipRect(hdc, rcExcludeJoin.left, rcExcludeJoin.top, rcExcludeJoin.right, rcExcludeJoin.bottom);
+							}
+							break;
+						}
+					}
+				}
+			}
+		}
 
 		if (auto hPen = CreatePen(PS_INSIDEFRAME, 1, clr); hPen)
 		{
@@ -2252,6 +2292,9 @@ static DCXMENUITEMINFO dcxGetMenubarItemInfo(HMENU hMenu, int iPos) noexcept
 	//NB: These must be done as seperate calls, they dont work when combined.
 	GetMenuItemInfo(hMenu, iPos, TRUE, &mii.m_mi);
 
+	mii.m_mi.fMask = MIIM_STATE;
+	GetMenuItemInfo(hMenu, iPos, TRUE, &mii.m_mi);
+
 	mii.m_mi.fMask = MIIM_BITMAP;
 	GetMenuItemInfo(hMenu, iPos, TRUE, &mii.m_mi);
 
@@ -2545,7 +2588,8 @@ void XPMENUBAR::UAHDrawMenuBarItem(HWND mHwnd, UAHDRAWMENUITEM* pUDMI) noexcept
 	if (!this->m_menuTheme)
 		this->m_menuTheme = DcxUXModule::dcxOpenThemeData(mHwnd, L"Menu");
 
-	//pUDMI->dis.rcItem.bottom++; // removes gap
+	if (this->m_bMergeWindowBarAndMenu)
+		pUDMI->dis.rcItem.bottom++; // removes gap
 
 	if (mbistate.m_Img.m_hBitmap)
 		dcxDrawBitMap(pUDMI->um.hdc, &pUDMI->dis.rcItem, mbistate.m_Img.m_hBitmap, true, false);
@@ -2733,6 +2777,11 @@ void XPMENUBAR::Setup(HWND mHwnd, const XSwitchFlags& xflags, TString tsArgs)
 	{
 		// enable/disable
 		m_bDrawRoundedBorder = (tsArgs == TEXT("1"));
+	}
+	else if (xflags[TEXT('m')])
+	{
+		// enable/disable, Merge top of menu with bottom of menubar item.
+		m_bMergeWindowBarAndMenu = (tsArgs == TEXT("1"));
 	}
 	else if (xflags[TEXT('O')])
 	{

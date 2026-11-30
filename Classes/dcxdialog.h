@@ -431,6 +431,8 @@ public:
 
 	void createTooltip(const TString& tsFlags);
 
+	XPMENUBAR& getMenubarSettings() noexcept { return m_CustomMenuBar; };
+
 	static LRESULT WINAPI WindowProc(HWND mHwnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 	static void DrawDialogBackground(HDC hdc, DcxDialog* const p_this, LPCRECT rwnd);
 	static const WindowAnimStyle getAnimateStyles(const TString& flags) noexcept;

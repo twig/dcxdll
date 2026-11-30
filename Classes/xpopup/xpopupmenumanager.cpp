@@ -2038,7 +2038,9 @@ LRESULT CALLBACK XPopupMenuManager::mIRCMenusWinProc(HWND mHwnd, UINT uMsg, WPAR
 
 	case WindowMessages::eMN_SELECTITEM:
 	{
-		if (wParam != UINT_MAX)
+		switch (const auto val = gsl::narrow_cast<MenuSelectStates>(wParam); val)
+		{
+		default:
 		{
 			const auto id = gsl::narrow_cast<int>(wParam);
 			if (!dcxHoverTimer.is_running())
@@ -2108,9 +2110,10 @@ LRESULT CALLBACK XPopupMenuManager::mIRCMenusWinProc(HWND mHwnd, UINT uMsg, WPAR
 				}
 			}
 		}
-		else
-			// if cursor NOT over menu, make all menus default alpha.
+		break;
+		case MenuSelectStates::NotOverMenu:
 		{
+			// if cursor NOT over menu, make all menus default alpha.
 			if (const auto dwStyle = dcxGetWindowExStyle(mHwnd); !dcx_testflag(dwStyle, WS_EX_LAYERED))
 				dcxSetWindowExStyle(mHwnd, dwStyle | WS_EX_LAYERED);
 
@@ -2121,6 +2124,97 @@ LRESULT CALLBACK XPopupMenuManager::mIRCMenusWinProc(HWND mHwnd, UINT uMsg, WPAR
 			for (const auto& win : getGlobalMenuWindowList())
 				SetMenuAlphaToDefault(win);
 		}
+		break;
+		case MenuSelectStates::OverScrollDownButton:
+		case MenuSelectStates::OverScrollUpButton:
+		{
+		}
+		break;
+		}
+
+		//if (wParam != UINT_MAX)
+		//{
+		//	const auto id = gsl::narrow_cast<int>(wParam);
+		//	if (!dcxHoverTimer.is_running())
+		//	{
+		//		// hide any current tooltip
+		//		if (g_toolTipWin && IsWindow(g_toolTipWin))
+		//			Dcx::dcxToolTip_TrackActivate(g_toolTipWin, FALSE, &g_toolItem);
+		//
+		//		if (auto hMenu = getWindowsMenu(mHwnd); hMenu)
+		//		{
+		//			if (auto p_Item = Dcx::XPopups.getMenuItemByID(hMenu, id); p_Item)
+		//			{
+		//				if (p_Item->IsTooltipsEnabled())
+		//				{
+		//					// start thread to check for hover...
+		//					if (!getGlobalMenuWindowList().empty())
+		//					{
+		//						const Dcx::dcxCursorPos pt;
+		//						const Dcx::dcxWindowRect rc(mHwnd);
+		//
+		//						if (PtInRect(&rc, pt))
+		//							dcxHoverTimer.start(1200, XPopupMenuManager::dcxCheckMenuHover);
+		//					}
+		//				}
+		//			}
+		//		}
+		//	}
+		//	// popup menus for menu items...
+		//	// message sent to owner window for menu?
+		//	//WM_MENURBUTTONUP
+		//	//TrackPopupMenuEx(? , TPM_RECURSE | TPM_RETURNCMD, ? , ? , ? , ? );
+		//	if (GetKeyState(VK_LBUTTON) < 0)
+		//	{
+		//		if (auto hMenu = getWindowsMenu(mHwnd); hMenu)
+		//		{
+		//			if (auto xItem = Dcx::XPopups.getMenuItemByID(hMenu, id); xItem)
+		//			{
+		//				switch (auto eStyle = gsl::narrow_cast<MainMenuStyle>(xItem->getStyle2()); eStyle)
+		//				{
+		//				case MainMenuStyle::XPMS_TRACK_THEMED:
+		//				case MainMenuStyle::XPMS_TRACK:
+		//				{
+		//					auto xMenu = xItem->getParentMenu();
+		//					if (!xMenu)
+		//						break;
+		//
+		//					if (RECT rcItem = xMenu->getMenuItemValueRect(mHwnd, hMenu, id); !IsRectEmpty(&rcItem))
+		//					{
+		//						if (const Dcx::dcxCursorPos pos(mHwnd); PtInRect(&rcItem, pos))
+		//						{
+		//							auto xDiff = pos.x;
+		//							if (dcx_testflag(xMenu->getItemStyle(), XPS_VERTICALSEP))
+		//								xDiff += XPMI_BOXRPAD;
+		//
+		//							xItem->m_uProgressValue = gsl::narrow_cast<UINT>((gsl::narrow_cast<double>(xDiff) - rcItem.left) / ((gsl::narrow_cast<double>(rcItem.right) - rcItem.left) / 100.0));
+		//
+		//							// redraw item.
+		//							RedrawWindow(mHwnd, &rcItem, nullptr, RDW_UPDATENOW | RDW_FRAME | RDW_INTERNALPAINT | RDW_INVALIDATE /*| RDW_ERASE*/);
+		//						}
+		//					}
+		//				}
+		//				break;
+		//				default:
+		//					break;
+		//				}
+		//			}
+		//		}
+		//	}
+		//}
+		//else
+		//	// if cursor NOT over menu, make all menus default alpha.
+		//{
+		//	if (const auto dwStyle = dcxGetWindowExStyle(mHwnd); !dcx_testflag(dwStyle, WS_EX_LAYERED))
+		//		dcxSetWindowExStyle(mHwnd, dwStyle | WS_EX_LAYERED);
+		//
+		//	if (Dcx::m_CurrentMenuAlphaInactive == Dcx::m_CurrentMenuAlphaDefault)
+		//		break;
+		//
+		//	// iterate through all saved hwnds & make all default alpha.
+		//	for (const auto& win : getGlobalMenuWindowList())
+		//		SetMenuAlphaToDefault(win);
+		//}
 	}
 	break;
 
@@ -2198,186 +2292,199 @@ LRESULT CALLBACK XPopupMenuManager::mIRCMenusWinProc(HWND mHwnd, UINT uMsg, WPAR
 		auto hMenu = getWindowsMenu(mHwnd);
 		if (!hMenu)
 			break;
-
-		auto xItem = Dcx::XPopups.getMenuItemByID(hMenu, gsl::narrow_cast<int>(wParam));
-		if (!xItem)
-			break;
-
-		if (!xItem->IsCheckToggle())
-			break;
-
-		if (auto xMenu = xItem->getParentMenu(); xMenu)
+		
+		switch (const auto iID = gsl::narrow_cast<MenuSelectStates>(wParam); iID)
 		{
-			switch (xMenu->getNameHash())
-			{
-			case L"dialog"_hash:
-			{
-				// This is a dialog menu, send the message back to trigger on dialog events etc..
+		case MenuSelectStates::OverScrollDownButton:
+		case MenuSelectStates::OverScrollUpButton:
+		{
 
-				TriggerMenuPos(Dcx::XPopups.getOwnerWindow(), hMenu, gsl::narrow_cast<UINT>(wParam));
+		}
+		break;
+		default:
+		{
+			auto xItem = Dcx::XPopups.getMenuItemByID(hMenu, gsl::narrow_cast<int>(iID));
+			if (!xItem)
+				break;
 
-				// redraw menu to update the visible state incase this command changes something in the menu its self.
-				RedrawMenuIfOpen();
-				return 0L;
-			}
-			break;
-			// check toggle doesnt really work for mirc menus other than dialog & custom
-			// the command id's change every time the menu changes, making it hard to determine which item was clicked.
-			// and we can only send a single command back
-			// could embed an id in the item text allowing a constant id to send to a callback alias.
-			// Edit: solved by embedding an id in the text which can be sent back.
-			//case L"mirc"_hash:
-			//case L"mircbar"_hash:
-			//case L"scriptpopup"_hash:
-			//	break;
-			default:
+			if (!xItem->IsCheckToggle())
+				break;
+
+			if (auto xMenu = xItem->getParentMenu(); xMenu)
 			{
-				if (const TString tsCallback(xMenu->getCallback()); !tsCallback.empty())
+				switch (xMenu->getNameHash())
 				{
-					TString tsRes;
+				case L"dialog"_hash:
+				{
+					// This is a dialog menu, send the message back to trigger on dialog events etc..
 
-					// notify callback alias that an item has been clicked that has the toggle setting.
-					switch (gsl::narrow_cast<MainMenuStyle>(xItem->getStyle2()))
-					{
-					case MainMenuStyle::XPMS_PROGRESS:
-					case MainMenuStyle::XPMS_TRACK:
-					case MainMenuStyle::XPMS_PROGRESS_THEMED:
-					case MainMenuStyle::XPMS_TRACK_THEMED:
-					{
-						const auto uValue = xMenu->getMenuItemPossibleValue(mHwnd, hMenu, gsl::narrow_cast<UINT>(wParam));
+					TriggerMenuPos(Dcx::XPopups.getOwnerWindow(), hMenu, gsl::narrow_cast<UINT>(wParam));
 
-						mIRCLinker::eval(tsRes, L"$%(%,%,checksel,%)", tsCallback, xMenu->getName(), xItem->getCommandID(), uValue);
-					}
-					break;
-					default:
+					// redraw menu to update the visible state incase this command changes something in the menu its self.
+					RedrawMenuIfOpen();
+					return 0L;
+				}
+				break;
+				// check toggle doesnt really work for mirc menus other than dialog & custom
+				// the command id's change every time the menu changes, making it hard to determine which item was clicked.
+				// and we can only send a single command back
+				// could embed an id in the item text allowing a constant id to send to a callback alias.
+				// Edit: solved by embedding an id in the text which can be sent back.
+				//case L"mirc"_hash:
+				//case L"mircbar"_hash:
+				//case L"scriptpopup"_hash:
+				//	break;
+				default:
+				{
+					if (const TString tsCallback(xMenu->getCallback()); !tsCallback.empty())
 					{
-						mIRCLinker::eval(tsRes, L"$%(%,%,checksel)", tsCallback, xMenu->getName(), xItem->getCommandID());
-					}
-					break;
-					}
+						TString tsRes;
 
-					auto handleState = [xMenu, hMenu, wParam](const TString& tsIDs)
-					{
-						switch (tsIDs.numtok())
+						// notify callback alias that an item has been clicked that has the toggle setting.
+						switch (gsl::narrow_cast<MainMenuStyle>(xItem->getStyle2()))
 						{
-						case 1:
+						case MainMenuStyle::XPMS_PROGRESS:
+						case MainMenuStyle::XPMS_TRACK:
+						case MainMenuStyle::XPMS_PROGRESS_THEMED:
+						case MainMenuStyle::XPMS_TRACK_THEMED:
 						{
-							// one id assume its a group id.
-							const auto nGroup = tsIDs.getfirsttok(1).to_<UINT>();
+							const auto uValue = xMenu->getMenuItemPossibleValue(mHwnd, hMenu, gsl::narrow_cast<UINT>(wParam));
 
-							if (const auto& grp = Dcx::XPopups.getGroup(nGroup); grp)
-							{
-								for (const auto& gID : grp.m_GroupIDs)
-								{
-									TString tsPath;
-									if (auto gMenu = xMenu->CommandIDToPath(gID, tsPath); gMenu)
-										setCheckState(gMenu, gID, FALSE, false);
-								}
-							}
-							setCheckState(hMenu, gsl::narrow_cast<UINT>(wParam), TRUE, true);
-						}
-						break;
-						case 2:
-						{
-							// two ids assume its a position range.
-							const auto nFirst = tsIDs.getfirsttok(1).to_<UINT>() - 1;
-							const auto nLast = tsIDs.getnexttokas<UINT>() - 1;
-
-							CheckMenuRadioItem(hMenu, nFirst, nLast, gsl::narrow_cast<UINT>(wParam), MF_BYPOSITION);
+							mIRCLinker::eval(tsRes, L"$%(%,%,checksel,%)", tsCallback, xMenu->getName(), xItem->getCommandID(), uValue);
 						}
 						break;
 						default:
 						{
-							// no ids, just check this item.
-							setCheckState(hMenu, gsl::narrow_cast<UINT>(wParam), TRUE, true);
+							mIRCLinker::eval(tsRes, L"$%(%,%,checksel)", tsCallback, xMenu->getName(), xItem->getCommandID());
 						}
 						break;
 						}
-					};
-					switch (std::hash<TString>()(tsRes.getfirsttok(1)))
-					{
-						// if alias returns "$true" then simply halt menu closing (its assumed the script has done whatever needed doing)
-					case L"$true"_hash:
-						return 0L;
-					default:
-						break;
-					case L"opts"_hash:
-					{
-						// tsRes == <+flags> <flag args>
-						const XSwitchFlags xFlags(tsRes.getnexttok());
-						auto tsArgs(tsRes.getlasttoks());
 
-						bool bRedraw = false;
-
-						// set item value (can be combined with either +c or +u)
-						// if +v <flag args> == <value> <item text>
-						// if +c <flag args> == (<id1> (id2))
-						// if +u <flag args> ==
-						// if +vc <flag args> == (<id1> (id2))$chr(1)<value> <item text>
-						// if +vu <flag args> == <value> <item text>
-						if (xFlags[L'v'])
+						auto handleState = [xMenu, hMenu, wParam](const TString& tsIDs)
 						{
-							TString tsText;
+							switch (tsIDs.numtok())
+							{
+							case 1:
+							{
+								// one id assume its a group id.
+								const auto nGroup = tsIDs.getfirsttok(1).to_<UINT>();
+
+								if (const auto& grp = Dcx::XPopups.getGroup(nGroup); grp)
+								{
+									for (const auto& gID : grp.m_GroupIDs)
+									{
+										TString tsPath;
+										if (auto gMenu = xMenu->CommandIDToPath(gID, tsPath); gMenu)
+											setCheckState(gMenu, gID, FALSE, false);
+									}
+								}
+								setCheckState(hMenu, gsl::narrow_cast<UINT>(wParam), TRUE, true);
+							}
+							break;
+							case 2:
+							{
+								// two ids assume its a position range.
+								const auto nFirst = tsIDs.getfirsttok(1).to_<UINT>() - 1;
+								const auto nLast = tsIDs.getnexttokas<UINT>() - 1;
+
+								CheckMenuRadioItem(hMenu, nFirst, nLast, gsl::narrow_cast<UINT>(wParam), MF_BYPOSITION);
+							}
+							break;
+							default:
+							{
+								// no ids, just check this item.
+								setCheckState(hMenu, gsl::narrow_cast<UINT>(wParam), TRUE, true);
+							}
+							break;
+							}
+						};
+						switch (std::hash<TString>()(tsRes.getfirsttok(1)))
+						{
+							// if alias returns "$true" then simply halt menu closing (its assumed the script has done whatever needed doing)
+						case L"$true"_hash:
+							return 0L;
+						default:
+							break;
+						case L"opts"_hash:
+						{
+							// tsRes == <+flags> <flag args>
+							const XSwitchFlags xFlags(tsRes.getnexttok());
+							auto tsArgs(tsRes.getlasttoks());
+
+							bool bRedraw = false;
+
+							// set item value (can be combined with either +c or +u)
+							// if +v <flag args> == <value> <item text>
+							// if +c <flag args> == (<id1> (id2))
+							// if +u <flag args> ==
+							// if +vc <flag args> == (<id1> (id2))$chr(1)<value> <item text>
+							// if +vu <flag args> == <value> <item text>
+							if (xFlags[L'v'])
+							{
+								TString tsText;
+								if (xFlags[L'c'])
+									tsText = tsArgs.getfirsttok(2, L'\1').trim();
+								else
+									tsText = tsArgs.trim();
+								xItem->m_uProgressValue = tsText.getfirsttok(1).to_<UINT>();
+								xItem->setItemText(tsText.getlasttoks());
+
+								bRedraw = true;
+							}
+							// set item checked (cant be used with +u)
 							if (xFlags[L'c'])
-								tsText = tsArgs.getfirsttok(2, L'\1').trim();
-							else
-								tsText = tsArgs.trim();
+							{
+								const TString tsText(tsArgs.getfirsttok(1, L'\1').trim());
+								handleState(tsText);
+							}
+							// set item unchecked (cant be used with +c)
+							else if (xFlags[L'u'])
+								setCheckState(hMenu, gsl::narrow_cast<UINT>(wParam), TRUE, false);
+
+							if (bRedraw)
+								RedrawMenuItem(mHwnd, hMenu, gsl::narrow_cast<UINT>(wParam));
+							return 0L;
+						}
+						break;
+						// if the alias returns "msg" then send the menu selection back to the menus owner & halt menu closing.
+						case L"msg"_hash:
+						{
+							TriggerMenuPos(Dcx::XPopups.getOwnerWindow(), hMenu, gsl::narrow_cast<UINT>(wParam));
+
+							// redraw menu to update the visible state incase this command changes something in the menu its self.
+							RedrawMenuIfOpen();
+							return 0L;
+						}
+						// change items value to match returned text
+						// if item type is set as progress or track then change pos of bar instead.
+						case L"value"_hash:
+						{
+							const auto tsText(tsRes.getlasttoks());
+
 							xItem->m_uProgressValue = tsText.getfirsttok(1).to_<UINT>();
 							xItem->setItemText(tsText.getlasttoks());
 
-							bRedraw = true;
-						}
-						// set item checked (cant be used with +u)
-						if (xFlags[L'c'])
-						{
-							const TString tsText(tsArgs.getfirsttok(1, L'\1').trim());
-							handleState(tsText);
-						}
-						// set item unchecked (cant be used with +c)
-						else if (xFlags[L'u'])
-							setCheckState(hMenu, gsl::narrow_cast<UINT>(wParam), TRUE, false);
-
-						if (bRedraw)
 							RedrawMenuItem(mHwnd, hMenu, gsl::narrow_cast<UINT>(wParam));
-						return 0L;
-					}
-					break;
-					// if the alias returns "msg" then send the menu selection back to the menus owner & halt menu closing.
-					case L"msg"_hash:
-					{
-						TriggerMenuPos(Dcx::XPopups.getOwnerWindow(), hMenu, gsl::narrow_cast<UINT>(wParam));
-
-						// redraw menu to update the visible state incase this command changes something in the menu its self.
-						RedrawMenuIfOpen();
-						return 0L;
-					}
-					// change items value to match returned text
-					// if item type is set as progress or track then change pos of bar instead.
-					case L"value"_hash:
-					{
-						const auto tsText(tsRes.getlasttoks());
-
-						xItem->m_uProgressValue = tsText.getfirsttok(1).to_<UINT>();
-						xItem->setItemText(tsText.getlasttoks());
-
-						RedrawMenuItem(mHwnd, hMenu, gsl::narrow_cast<UINT>(wParam));
-						return 0L;
-					}
-					case L"check"_hash:
-					{
-						handleState(tsRes.getlasttoks());
-						return 0L;
-					}
-					case L"uncheck"_hash:
-					{
-						setCheckState(hMenu, gsl::narrow_cast<UINT>(wParam), TRUE, false);
-						return 0L;
-					}
+							return 0L;
+						}
+						case L"check"_hash:
+						{
+							handleState(tsRes.getlasttoks());
+							return 0L;
+						}
+						case L"uncheck"_hash:
+						{
+							setCheckState(hMenu, gsl::narrow_cast<UINT>(wParam), TRUE, false);
+							return 0L;
+						}
+						}
 					}
 				}
+				break;
+				}
 			}
-			break;
-			}
+		}
+		break;
 		}
 	}
 	break;

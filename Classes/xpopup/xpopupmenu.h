@@ -29,6 +29,14 @@ constexpr auto XPS_ICON3DSHADOW = 0x04; //!< Icons have a 3D effect with undersh
 constexpr auto XPS_DOUBLESEP = 0x08; //!< Seperator items have a double line.
 constexpr auto XPS_VERTICALSEP = 0x10; //!< Seperator items have a double line.
 
+enum class MenuSelectStates
+	: ptrdiff_t
+{
+	NotOverMenu = -1,
+	OverScrollUpButton = -3,
+	OverScrollDownButton = -4
+};
+
 enum class MainMenuStyle : UINT
 {
 	XPMS_None,
@@ -239,7 +247,8 @@ struct XPMENUBAR
 	bool m_bDrawBorder{ false };					// draw border sound item?
 	bool m_bDrawRoundedBorder{ false };				// draw rounded border?
 	bool m_bDrawShadowText{ false };				// draw text with shadows?
-	bool m_bDrawSysButtons{ false };
+	bool m_bDrawSysButtons{ false };				// draw system buttons?
+	bool m_bMergeWindowBarAndMenu{ false };			// Menubar item & top of menu merge (no gap)
 	MainMenuStyle m_Style{ MainMenuStyle::XPMS_None };
 
 	XPMENUBARITEM m_Default;						// colours for whole menubar (overridden by m_ItemSettings)
@@ -952,7 +961,7 @@ public:
 
 	/// <summary>
 	/// Get the specified menu item's value rect.
-	/// This is the area used to display progressbars & trackbars
+	/// This is the area used to display progressbars and trackbars
 	/// </summary>
 	/// <param name="mHwnd"></param>
 	/// <param name="hMenu"></param>
@@ -968,6 +977,8 @@ public:
 	/// <param name="mID"></param>
 	/// <returns></returns>
 	int getMenuItemPossibleValue(_In_opt_ HWND mHwnd, _In_ HMENU hMenu, _In_ UINT mID) const noexcept;
+
+	static XPMENUBAR& getMenuBarSettings(_In_opt_ HWND hFore) noexcept;
 
 	/// <summary>
 	/// Converts a CommandID to a menu &amp; path.
