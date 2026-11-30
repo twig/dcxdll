@@ -632,11 +632,13 @@ alias _dcx_setmenubarstyle {
 
   if ($1 == darknormal) {
     xmenubar -p +S normal
-    xmenubar -p +HowWbtTBh $rgb(188,188,188) $rgb(188,188,188) $rgb(188,188,188) $color(88) $rgb(54,54,54) $rgb(54,54,54) 0 $rgb(19,19,19) $rgb(19,19,19)
-    xmenubar -p +O 0
+    ;xmenubar -p +HowWbtTBh $rgb(188,188,188) $rgb(188,188,188) $rgb(188,188,188) $color(88) $rgb(54,54,54) $rgb(54,54,54) 0 $rgb(19,19,19) $rgb(19,19,19)
+    xmenubar -p +HowWbtTBh $rgb(188,188,188) $rgb(188,188,188) $rgb(188,188,188) $color(88) $rgb(54,54,54) $rgb(54,54,54) 0 $rgb(77,77,77) $rgb(19,19,19)
+    xmenubar -p +O 1
     xmenubar -p +f +nhs
     xmenubar -p +F
     xmenubar -p +e 1
+    xmenubar -p +m 1
   }
   elseif ($1 == normal) {
     xmenubar -p +S normal
@@ -645,6 +647,7 @@ alias _dcx_setmenubarstyle {
     xmenubar -p +f +nhs
     xmenubar -p +F
     xmenubar -p +e 1
+    xmenubar -p +m 0
   }
   elseif ($1 == custombig) {
     ;var %f = $mircdirtop_bg.jpg
@@ -1920,7 +1923,7 @@ ON *:SIGNAL:XPopup-_dcx_webbrowser: {
 	<tr>
 	    <td><a href="https://github.com/twig/dcxdll/issues">Contact</a></td>
 		<td style="text-align: center;">© 2005-2026</td>
-		<td style="text-align: right;">Last Updated: 20th November, 26</td>
+		<td style="text-align: right;">Last Updated: 30th November, 26</td>
 	</tr>
 </table>
 <div style="text-align: center;">

@@ -210,6 +210,7 @@ function get_xmenubar(&$XMENUBAR) {
 						's' => 'Enable/disable shadow text',
 						'v' => 'Visible/invisible menubar (works with custom or standard menubars)',
 						'S' => 'menubar style',
+						'm' => 'Enable/disable merging menubar items to there menu.',
 
 						'i' => 'Item specific. combines with flags [f]+ftTHbBhwWo[/f] to affect a specific item.',
 						'R' => 'Redraw menubar. (can be combined with any flags, or used by its self)',
