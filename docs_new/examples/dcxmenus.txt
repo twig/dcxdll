@@ -45,6 +45,9 @@ alias dcxmenus {
   ;xpopup -R mirc +t 1
   ;xpopup -R mircbar +t 1
 
+  ; setup groups
+  ;xpopup -g mirc +a 1 1,2
+
   ;
   _setupmircmenubar
 
@@ -58,6 +61,8 @@ alias _mircmenubar_callback {
   echo -s _mircmenubar_callback: $1-
   ; dont allow View->Menu to kill menubar as we have a custom item added use /xmenubar -p +v 0 instead as this preserves our custom addon.
   if ($1 == 110) return $true
+  ; stops alt+r/alt+d/alt+p/toolbarbutton/menu item opening editor
+  ;if ($istok(200 201 202 203 1010,$1,32)) return $true
 }
 alias _setupmircmenubar {
   var %m = mircmenubar_switch
@@ -70,13 +75,59 @@ alias _setupmircmenubar {
 
   _dcx_setmenustyle %m darknormal
 
-  xmenubar -M _mircmenubar_callback
-  xmenubar -a %m >|
+  _dcx_setmenubarstyle darknormal
 
-  xmenubar -p +S normal
-  xmenubar -p +HowWbtTBh $rgb(188,188,188) $rgb(188,188,188) $rgb(188,188,188) $color(88) $rgb(54,54,54) $rgb(54,54,54) 0 $rgb(19,19,19) $rgb(19,19,19)
-  xmenubar -p +O 0
-  xmenubar -p +e 1
+  xmenubar -a %m >|
+}
+; $1 = style, $2- background pic (for custom, & custombig)
+alias _dcx_setmenubarstyle {
+  if (!$xmenubar().callback) xmenubar -M _mircmenubar_callback
+
+  if ($1 == darknormal) {
+    xmenubar -p +S normal
+    ;xmenubar -p +HowWbtTBh $rgb(188,188,188) $rgb(188,188,188) $rgb(188,188,188) $color(88) $rgb(54,54,54) $rgb(54,54,54) 0 $rgb(19,19,19) $rgb(19,19,19)
+    xmenubar -p +HowWbtTBh $rgb(188,188,188) $rgb(188,188,188) $rgb(188,188,188) $color(88) $rgb(54,54,54) $rgb(54,54,54) 0 $rgb(77,77,77) $rgb(19,19,19)
+    xmenubar -p +O 1
+    xmenubar -p +f +nhs
+    xmenubar -p +F
+    xmenubar -p +e 1
+    xmenubar -p +m 1
+  }
+  elseif ($1 == normal) {
+    xmenubar -p +S normal
+    xmenubar -p +HowWbtTBh -1 $color(04) -1 $rgb(240,240,240) $color(83) $color(83) -1 $color(59) -1
+    xmenubar -p +O 0
+    xmenubar -p +f +nhs
+    xmenubar -p +F
+    xmenubar -p +e 1
+    xmenubar -p +m 0
+  }
+  elseif ($1 == custombig) {
+    ;var %f = $mircdirtop_bg.jpg
+    var %f = $mircdirImages\orange-blue_grad.bmp
+    if (!$isfile(%f)) return
+    xmenubar -p +S custombig
+    xmenubar -p +F %f
+    ;var %f = $mircdirImages\orange-blue_grad.bmp
+    ;if (!$isfile(%f)) return
+    ;xmenubar -p +f %f
+    var %f = $mircdirImages\small-norm.bmp
+    if (!$isfile(%f)) return
+    xmenubar -p +f +n %f
+    var %f = $mircdirImages\small-clicked.bmp
+    if (!$isfile(%f)) return
+    xmenubar -p +f +s %f
+    var %f = $mircdirImages\small-hover.bmp
+    if (!$isfile(%f)) return
+    xmenubar -p +f +h %f
+    xmenubar -p +e 1
+  }
+  else {
+    xmenubar -p +e 0
+    xmenubar -p +O 0
+    xmenubar -p +f
+    xmenubar -p +F
+  }
 }
 ; changes the menu to a random style.
 ; $1 = menu
@@ -102,6 +153,8 @@ alias _dcx_setmenustyle {
       xpopup -l $1 3,7 $color(83)
       xpopup -l $1 8,13 $color(59)
       xpopup -l $1 12 $color(60)
+
+      xpopup -l $1 11 $color(04)
     }
     elseif ($2 == darknormal) {
       set $+(%,dcx_darkmode_,$1) 1
@@ -145,7 +198,10 @@ alias _dcx_setmenustyle {
     xpopup -l $1 19 $xpopup($1,1).color
   }
 
-  if ($1 == mircbar) .timer 1 0 _dcx_setmenustyle scriptpopup $2
+  if ($1 == mircbar) {
+    _dcx_setmenubarstyle $2
+    .timer 1 0 _dcx_setmenustyle scriptpopup $2
+  }
 }
 ; $1 = menu name, $2 = style name
 alias -l _dcx_ismenustyle {
@@ -248,20 +304,26 @@ alias _dcx_mircmenu_callback {
   elseif (($2 == 800) || ($2 == 803)) return value 0 $+(,$base($r(0,88),10,10,2),Button)
   ; 801-805 are progressbar & trackbar items, which support setting an value (0 - 100%)
   elseif (($2 == 801) || ($2 == 804)) {
-    set $+(%,dcxmenus_value_,$2) $4
-    return value $4 88Progress $4 $+ %
+    set $+(%,dcxmenus_value_,$2) $max(0,$4)
+    return value $max(0,$4) 88Progress $max(0,$4) $+ %
   }
   elseif (($2 == 802) || ($2 == 805)) {
-    set $+(%,dcxmenus_value_,$2) $4
-    return value $4 88Track $4 $+ %
+    set $+(%,dcxmenus_value_,$2) $max(0,$4)
+    return value $max(0,$4) 88Track $max(0,$4) $+ %
+  }
+  elseif ($2 == 806) {
+    set $+(%,dcxmenus_value_,$2) $max(0,$4)
+    if ($4 isnum 1-) return opts +cv $chr(1) $max(0,$4) 88Track $max(0,$4) $+ %
+    return opts +uv $max(0,$4) 88Track $max(0,$4) $+ %
   }
 }
 alias -l _dcx_setdarkmode {
   _dcx_setmenustyle mircbar darknormal
   _dcx_setmenustyle mirc darknormal
   _dcx_setmenustyle mircmenubar_switch darknormal
+  _dcx_setmenubarstyle darknormal
 
-  xmenubar -p +e 1
+  ;xmenubar -p +e 1
   set %dcx_darkmode_enabled 1
   set %dcx_darkmode_bkgdark_colour $color(88)
   set %dcx_darkmode_bkglight_colour $rgb(54,54,54)
@@ -284,8 +346,9 @@ alias -l _dcx_setlightmode {
   _dcx_setmenustyle mircbar normal
   _dcx_setmenustyle mirc normal
   _dcx_setmenustyle mircmenubar_switch normal
+  _dcx_setmenubarstyle normal
 
-  xmenubar -p +e 0
+  ;xmenubar -p +e 1
   set %dcx_darkmode_enabled 0
   background -lx
   background -bx
@@ -305,6 +368,7 @@ menu status,menubar {
   ..$xstyle(11,button_themed) 88Button $xstyle(14,803) $xstyle(1,Button style item): noop
   ..$xstyle(11,progress_themed) 88Progress %dcxmenus_value_804 $+ % $xstyle(14,804) $xstyle(16,%dcxmenus_value_804) $xstyle(1,Progressbar style item): noop
   ..$xstyle(11,track_themed) 88Track %dcxmenus_value_805 $+ % $xstyle(14,805) $xstyle(16,%dcxmenus_value_805) $xstyle(1,Trackbar style item): noop
+  ..$iif(%dcxmenus_value_806,$style(1)) $xstyle(11,track_themed) 88Track %dcxmenus_value_806 $+ % $xstyle(14,806) $xstyle(16,%dcxmenus_value_806) $xstyle(1,Trackbar style item with check): noop
   ..$xstyle(11,grade) 88Gradient $xstyle(1,Gradient style item): noop
   ..$xstyle(11,custom) 88Custom $xstyle(1,Custom style item): noop
   ..$xstyle(11,icy) 88Icy $xstyle(1,Icy style item): noop
@@ -312,6 +376,7 @@ menu status,menubar {
   .Settings
   ..Set Dark Mode: _dcx_setdarkmode
   ..Set Light Mode: _dcx_setlightmode
+  ..Set Default: _dcx_setmenubarstyle default
   ..Menu Options
   ...Menubar
   ....Menu Styles
