@@ -427,6 +427,8 @@ struct XPMENUBAR
 			xml->SetAttribute("roundedborder", "1");
 		if (m_bDrawShadowText)
 			xml->SetAttribute("shadowtext", "1");
+		if (m_bMergeWindowBarAndMenu)
+			xml->SetAttribute("merge", "1");
 
 		xml->SetAttribute("style", StringFromStyle(m_Style).c_str());
 
@@ -461,6 +463,7 @@ struct XPMENUBAR
 		m_bDrawBorder = (queryIntAttribute(xml, "drawborder") > 0);
 		m_bDrawRoundedBorder = (queryIntAttribute(xml, "roundedborder") > 0);
 		m_bDrawShadowText = (queryIntAttribute(xml, "shadowtext") > 0);
+		m_bMergeWindowBarAndMenu = (queryIntAttribute(xml, "merge") > 0);
 
 		if (const TString tsStyle(queryAttribute(xml, "style", "normal")); !tsStyle.empty())
 			m_Style = StyleFromString(tsStyle);
