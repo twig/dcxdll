@@ -1806,7 +1806,7 @@ bool XPopupMenu::DrawBorder(_In_opt_ HWND hWnd, _In_opt_ HDC hdc) const noexcept
 								const int w = (mbi.rcBar.right - mbi.rcBar.left);
 								RECT rcExcludeJoin = rect;
 								rcExcludeJoin.left++;
-								rcExcludeJoin.right = rect.left + w;
+								rcExcludeJoin.right = rect.left + w - 1;
 								rcExcludeJoin.bottom = rect.top + borderYThiness;
 								Dcx::FillRectColour(hdc, &rcExcludeJoin, getColor(MenuColours::XPMC_BACKGROUND));
 								::ExcludeClipRect(hdc, rcExcludeJoin.left, rcExcludeJoin.top, rcExcludeJoin.right, rcExcludeJoin.bottom);
@@ -2712,6 +2712,7 @@ void XPMENUBAR::Setup(HWND mHwnd, const XSwitchFlags& xflags, TString tsArgs)
 	// e = enable, [ARGS] = 1 or 0
 	// r = enable/disable rounded borders, [ARGS] = 1 or 0
 	// O = enable/disable drawing borders, [ARGS] = 1 or 0
+	// m = enable/disable merge menubar and its menu when open, [ARGS] = 1 or 0
 	// f = load background image, [ARGS] = [+fileflags] path/filename.bmp or [ARGS] = [ITEM INDEX] [+fileflags] path/filename.bmp
 	// F = load background image for whole menubar, [ARGS] = path/filename.bmp or [ARGS] = [ITEM INDEX] path/filename.bmp
 	// s = enable/disable shadow text, [ARGS] = 1 or 0

@@ -476,7 +476,7 @@ struct XPMENUBAR
 			XPMENUBARITEM item;
 			int id{};
 
-			if (const auto tmp = queryIntAttribute(xItem, "id"); tmp)	// NB: ID is always a number here.
+			if (const auto tmp = queryIntAttribute(xItem, "id"); tmp > 0)	// NB: ID is always a number here.
 				id = tmp;
 
 			item.fromXml(xItem);
