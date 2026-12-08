@@ -1339,10 +1339,10 @@ update for 32bpp icons & rewrite
 //
 //	return hGrayIcon;
 //} // End of CreateGrayscaleIcon
-
+//
 //COLORREF defaultGrayPalette[256];
 //bool bGrayPaletteSet = false;
-
+//
 // Taken from: https://www.codespeedy.com/make-a-grayscale-image-in-cpp-using-opencv/
 //#include<opencv2/opencv.hpp>
 //using namespace cv;
@@ -1918,7 +1918,7 @@ RECT dcxBreakdownCalcRect(HDC hdc, const std::vector<dcxTextBreakdown>& vec, LPC
 
 		{
 		SIZE sz{};
-			GetTextExtentPoint32W(hdc, &txt.to_wchr()[txt.len() -1], 1, &sz);
+			GetTextExtentPoint32W(hdc, &txt.to_wchr()[txt.len() - 1], 1, &sz);
 			rcResult.right += sz.cx;
 	}
 
@@ -3068,10 +3068,10 @@ void AddFileIcons(HIMAGELIST himl, TString& filename, const bool bLarge, const i
 // Source - https://stackoverflow.com/a/4597974
 // Posted by Mordachai, modified by community. See post 'Timeline' for change history
 // Retrieved 2026-11-21, License - CC BY-SA 3.0
-
+//
 /////////////////////////////
 // ComException
-
+//
 //CString FormatMessage(HRESULT result)
 //{
 //	CString strMessage;
@@ -3152,34 +3152,39 @@ BOOL dcxGetWindowRect(const HWND hWnd, const LPRECT lpRect) noexcept
 	if ((!hWnd) || (!lpRect))
 		return FALSE;
 
-#if DCX_DEBUG_OUTPUT
 	// as described in a comment at http://msdn.microsoft.com/en-us/library/ms633519(VS.85).aspx
 	// GetWindowRect does not return the real size of a window if you are using vista with areo glass
 	// using DwmGetWindowAttribute now to fix that (fixes bug 685)
 	if (Dcx::DwmModule.isUseable())
 	{
-		const auto hRes = DcxDWMModule::dcxDwmGetWindowAttribute(hWnd, DWMWA_EXTENDED_FRAME_BOUNDS, lpRect, sizeof(RECT));
+#if DCX_DEBUG_OUTPUT
+		BOOL bEnabled{};
+		auto hRes = Dcx::DwmModule.dcxDwmIsCompositionEnabled(&bEnabled);
+		if (bEnabled)
+		{
+			hRes = DcxDWMModule::dcxDwmGetWindowAttribute(hWnd, DWMWA_EXTENDED_FRAME_BOUNDS, lpRect, sizeof(RECT));
 		if (hRes == S_OK)
 			return TRUE;
-		Dcx::error(L"DcxDWMModule::dcxDwmGetWindowAttribute()", std::format(L"Failed to get DWM RECT: {}", dcxFormatErrorMessage(hRes)).c_str());
+			DCX_DEBUG(Dcx::error, L"DcxDWMModule::dcxDwmGetWindowAttribute()", std::format(L"Failed to get DWM RECT: {}", dcxFormatErrorMessage(hRes)).c_str());
+}
+		else
+			Dcx::error(L"DcxDWMModule::dcxDwmGetWindowAttribute()", std::format(L"DWM Composition Disabled: {}", dcxFormatErrorMessage(hRes)).c_str());
+#else
+		if (Dcx::DwmModule.refreshComposite())
+		{
+			if (SUCCEEDED(DcxDWMModule::dcxDwmGetWindowAttribute(hWnd, DWMWA_EXTENDED_FRAME_BOUNDS, lpRect, sizeof(RECT))))
+				return TRUE;
+		}
+#endif
 }
 	return GetWindowRect(hWnd, lpRect);
-#else
-	// as described in a comment at http://msdn.microsoft.com/en-us/library/ms633519(VS.85).aspx
-	// GetWindowRect does not return the real size of a window if you are using vista with areo glass
-	// using DwmGetWindowAttribute now to fix that (fixes bug 685)
-	if (Dcx::DwmModule.isUseable())
-		return (DcxDWMModule::dcxDwmGetWindowAttribute(hWnd, DWMWA_EXTENDED_FRAME_BOUNDS, lpRect, sizeof(RECT)) == S_OK);
-
-	return GetWindowRect(hWnd, lpRect);
-#endif
 }
 /*
 	*	DrawRotatedText() function taken from ms example & modified for our needs.
 */
 void DrawRotatedText(const TString& strDraw, const LPCRECT rc, const HDC hDC, const int nAngleLine/* = 0*/, const bool bEnableAngleChar /*= false*/, const int nAngleChar /*= 0*/) noexcept
 {
-	if ((!rc) || (!hDC))
+	if ((!rc) || (!hDC) || strDraw.empty())
 		return;
 
 	// Set the background mode to transparent for the
