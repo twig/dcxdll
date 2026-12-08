@@ -147,22 +147,6 @@ namespace Dcx
 	[[nodiscard("Memory Leak")]] HCURSOR dcxLoadCursorFromFile(const TString& filename);
 	[[nodiscard("Memory Leak")]] HCURSOR dcxLoadCursorFromResource(const TCHAR* CursorType);
 
-	//// determine whether _Ty is a Number type (excluding char / wchar)
-	//template<class _Ty>
-	//struct is_Numeric
-	//	: std::integral_constant<bool,
-	//		(std::is_arithmetic_v<_Ty> || std::is_same_v<_Ty, std::byte> || std::is_enum_v<_Ty>)
-	//		&& !std::is_same_v<_Ty, wchar_t>
-	//		&& !std::is_same_v<_Ty, char>
-	//		&& !std::is_pointer_v<_Ty>
-	//	>
-	//{	// determine whether _Ty is a Number type (excluding char / wchar)
-	//};
-	//
-	//// determine whether T is a Number type (excluding char / wchar) & get the value
-	//template <typename T>
-	//constexpr bool is_Numeric_v = is_Numeric<T>::value;
-
 	// make_resource() function by Eric Scott Barr (http://ericscottbarr.com/blog/2014/04/c-plus-plus-14-and-sdl2-managing-resources/)
 
 #if _MSC_VER > 1800
@@ -312,6 +296,7 @@ namespace Dcx
 		//dcxFileResource& operator =(const dcxFileResource&) = delete;	// No assignments!
 		dcxFileResource(dcxFileResource&&) = delete;					// no move constructor!
 		//dcxFileResource& operator =(dcxFileResource&&) = delete;		// No move assignments!
+		using dcxResource::operator==;
 
 		// calls _wfopen()
 		dcxFileResource(const WCHAR* tsFilename, const WCHAR* tsMode)
@@ -324,8 +309,6 @@ namespace Dcx
 			: dcxResource(make_file(tsFilename.to_wchr(), tsMode))
 		{
 		}
-		using dcxResource::operator==;
-		//bool operator==(const dcxFileResource& other) const = default;
 
 		/// <summary>
 		/// Get the file size (32bit)
@@ -376,6 +359,7 @@ namespace Dcx
 		//dcxFileHandleResource& operator =(const dcxFileHandleResource&) = delete;	// No assignments!
 		dcxFileHandleResource(dcxFileHandleResource&&) = delete;				// no copy!
 		//dcxFileHandleResource& operator =(dcxFileHandleResource&&) = delete;	// No assignments!
+		using dcxResource::operator==;
 
 		// calls CreateFile()
 		dcxFileHandleResource(const TCHAR* file, DWORD dAccess, DWORD dShareMode, LPSECURITY_ATTRIBUTES lpSecurity, DWORD dCreation, DWORD dflags, HANDLE templateFile)
@@ -410,6 +394,7 @@ namespace Dcx
 		dcxStringResource() = delete;										// no default!
 		dcxStringResource(const dcxStringResource&) = delete;				// no copy!
 		GSL_SUPPRESS(c.128) dcxStringResource& operator =(const dcxStringResource&) = delete;	// No assignments!
+		using dcxResource::operator==;
 
 		// calls std::make_unique<TCHAR[]>(uSize)
 		dcxStringResource(const size_t uSize)
@@ -425,6 +410,7 @@ namespace Dcx
 		GSL_SUPPRESS(c.128) dcxBSTRResource& operator =(const dcxBSTRResource&) = delete;	// No assignments!
 		dcxBSTRResource(dcxBSTRResource&&) = delete;
 		GSL_SUPPRESS(c.128) dcxBSTRResource& operator =(dcxBSTRResource&&) = delete;
+		using dcxResource::operator==;
 
 		dcxBSTRResource(const WCHAR* const wstr)
 			: dcxResource(make_bstr(wstr))
@@ -439,6 +425,7 @@ namespace Dcx
 		GSL_SUPPRESS(c.128) dcxCursorResource& operator =(const dcxCursorResource&) = delete;	// No assignments!
 		dcxCursorResource(dcxCursorResource&&) = delete;
 		GSL_SUPPRESS(c.128) dcxCursorResource& operator =(dcxCursorResource&&) = delete;
+		using dcxResource::operator==;
 
 		// calls dcxLoadCursorFromFile()
 		explicit dcxCursorResource(const TString& tsFilename)
@@ -461,6 +448,7 @@ namespace Dcx
 		GSL_SUPPRESS(c.128) dcxIconResource& operator =(const dcxIconResource&) = delete;	// No assignments!
 		dcxIconResource(dcxIconResource&&) = delete;
 		GSL_SUPPRESS(c.128) dcxIconResource& operator =(dcxIconResource&&) = delete;
+		using dcxResource::operator==;
 
 		// calls dcxLoadIcon()
 		dcxIconResource(const int index, TString& filename, const bool large, const TString& flags)
@@ -502,6 +490,7 @@ namespace Dcx
 		GSL_SUPPRESS(c.128) dcxHDCResource& operator =(const dcxHDCResource&) = delete;	// No assignments!
 		dcxHDCResource(dcxHDCResource&&) = delete;
 		GSL_SUPPRESS(c.128) dcxHDCResource& operator =(dcxHDCResource&&) = delete;
+		using dcxResource::operator==;
 
 		// calls CreateCompatibleDC()
 		explicit dcxHDCResource(HDC hdc)
@@ -543,6 +532,7 @@ namespace Dcx
 		GSL_SUPPRESS(c.128) dcxHDCBitmapResource& operator =(const dcxHDCBitmapResource&) = delete;	// No assignments!
 		dcxHDCBitmapResource(dcxHDCBitmapResource&&) = delete;				// no move!
 		GSL_SUPPRESS(c.128) dcxHDCBitmapResource& operator =(dcxHDCBitmapResource&&) = delete;	// No assignments!
+		using dcxResource::operator==;
 
 		//calls CreateCompatibleDC() then SelectBitmap()
 		dcxHDCBitmapResource(HDC hdc, HBITMAP hBitmap)
@@ -569,6 +559,7 @@ namespace Dcx
 		GSL_SUPPRESS(c.128) dcxBitmapResource& operator =(const dcxBitmapResource&) = delete;	// No assignments!
 		dcxBitmapResource(dcxBitmapResource&&) = delete;
 		GSL_SUPPRESS(c.128) dcxBitmapResource& operator =(dcxBitmapResource&&) = delete;
+		using dcxResource::operator==;
 
 		// calls CreateCompatibleBitmap()
 		dcxBitmapResource(HDC hdc, int w, int h)
@@ -730,6 +721,8 @@ namespace Dcx
 		GSL_SUPPRESS(c.128) dcxVariant& operator = (const dcxVariant&) noexcept = default;
 		dcxVariant(dcxVariant&&) noexcept = default;
 		GSL_SUPPRESS(c.128) dcxVariant& operator = (dcxVariant&&) noexcept = default;
+
+		bool operator==(const dcxVariant& other) const = default;
 	};
 
 	struct dcxCursorPos final
@@ -792,6 +785,10 @@ namespace Dcx
 		/// </summary>
 		/// <returns></returns>
 		RECT CopyRect() const noexcept { return { left, top, right, bottom }; }
+
+		dcxRect() = default;
+
+		bool operator==(const dcxRect& other) const = default;
 	};
 
 	struct dcxWindowRect final
@@ -830,6 +827,8 @@ namespace Dcx
 
 		explicit operator bool() const noexcept { return m_ok; }
 		bool	m_ok{ false };
+
+		bool operator==(const dcxWindowRect& other) const = default;
 	};
 
 	struct dcxClientRect final
@@ -860,6 +859,8 @@ namespace Dcx
 
 		explicit operator bool() const noexcept { return m_ok; }
 		bool	m_ok{ false };
+
+		bool operator==(const dcxClientRect& other) const = default;
 	};
 
 	struct dcxClassName final
@@ -875,6 +876,7 @@ namespace Dcx
 		}
 
 		~dcxClassName() = default;
+		using stString<257>::operator==;
 	};
 
 	struct dcxPalette final
@@ -1138,6 +1140,15 @@ namespace Dcx
 
 		HWND		m_Window{};
 		HTREEITEM	m_Item{};
+
+		dcxTreeItem() = default;
+
+		//dcxTreeItem(const HWND& m_Window, const HTREEITEM& m_Item)
+		//	: m_Window(m_Window), m_Item(m_Item)
+		//{
+		//}
+
+		bool operator==(const dcxTreeItem& other) const = default;
 	};
 
 	struct dcxBrush final
@@ -1194,6 +1205,7 @@ namespace Dcx
 		GSL_SUPPRESS(c.128) dcxBrushResource& operator =(const dcxBrushResource&) = delete;	// No copy assignments!
 		dcxBrushResource(dcxBrushResource&&) = delete;										// no move
 		GSL_SUPPRESS(c.128) dcxBrushResource& operator =(dcxBrushResource&&) = delete;		// no move assignment
+		using dcxResource::operator==;
 
 		//calls CreateSolidBrush()
 		dcxBrushResource(COLORREF clr)
@@ -1272,7 +1284,7 @@ namespace Dcx
 		HFONT m_data{};
 	};
 
-	struct dcxFontResource final
+	struct dcxFontResource
 		: dcxResource < dcxFONT_t >
 	{
 		dcxFontResource() = delete;														// no default!
@@ -1280,6 +1292,7 @@ namespace Dcx
 		GSL_SUPPRESS(c.128) dcxFontResource& operator =(const dcxFontResource&) = delete;	// No copy assignments!
 		dcxFontResource(dcxFontResource&&) = delete;										// no move
 		GSL_SUPPRESS(c.128) dcxFontResource& operator =(dcxFontResource&&) = delete;		// no move assignment
+		using dcxResource::operator==;
 
 		//calls CreateFontIndirectA()
 		dcxFontResource(LPLOGFONTA lf)
@@ -1307,12 +1320,46 @@ namespace Dcx
 
 	};
 
+	struct dcxFontSelection
+		: dcxFontResource
+	{
+		HDC m_hdc{};
+		HFONT m_oldFont{};
+
+		dcxFontSelection(HDC hdc, const LPLOGFONT plf)
+			: dcxFontResource(plf)
+			, m_hdc(hdc)
+		{
+			m_oldFont = SelectFont(m_hdc, get());
+		}
+		~dcxFontSelection()
+		{
+			SelectFont(m_hdc, m_oldFont);
+		}
+
+		dcxFontSelection() = delete;														// no default!
+		dcxFontSelection(const dcxFontSelection&) = delete;									// no copy!
+		GSL_SUPPRESS(c.128) dcxFontSelection& operator =(const dcxFontSelection&) = delete;	// No copy assignments!
+		dcxFontSelection(dcxFontSelection&&) = delete;										// no move
+		GSL_SUPPRESS(c.128) dcxFontSelection& operator =(dcxFontSelection&&) = delete;		// no move assignment
+
+		using dcxFontResource::operator==;
+	};
+
 	using MapOfCursors = std::map<HCURSOR, HCURSOR>;
 	using MapOfAreas = std::map<UINT, HCURSOR>;
 
 	template< typename T >
 	struct range_t
 	{
+		range_t() = default;
+		range_t(const T& b, const T& e) noexcept
+			: b(b), e(e)
+		{
+		}
+
+		bool operator==(const range_t& other) const = default;
+
 		struct iter
 		{
 			using iterator_category = std::forward_iterator_tag;
@@ -1417,7 +1464,7 @@ namespace Dcx
 			return (tOther.e > b);
 		}
 
-		T b, e;
+		T b{}, e{};
 	};
 	template< DcxConcepts::IsNumeric T > range_t<T>  make_range(T b, T e) noexcept { return{ b, e }; }
 
@@ -1473,7 +1520,7 @@ namespace Dcx
 	range_t<int> getItemRange2(const TString& tsItems, const int nItemCnt);
 	std::vector<range_t<int>> sortRanges(const TString& tsRanges, int iUpperLimit, bool bReverseOrder);
 	std::vector<range_t<int>> sortRanges(const TString& tsRanges, int iUpperLimit, int iAdjust, bool bReverseOrder);
-	void CallOnRange(_In_ const TString& tsItems, _In_ int iMax, _In_ int iAdjust, _In_ const std::function<void(int iItem)> &fnt);
+	void CallOnRange(_In_ const TString& tsItems, _In_ int iMax, _In_ int iAdjust, _In_ const std::function<void(int iItem)>& fnt);
 
 	// not for use in code, just for testing
 	template <DcxConcepts::IsNumeric T>
@@ -1495,7 +1542,16 @@ namespace Dcx
 		bool operator ==(const std::make_unsigned_t<T>& other) const noexcept { return m_nValue == T(other); }
 		bool operator ==(const std::make_signed_t<T>& other) const noexcept { return m_nValue == T(other); }
 
-		T m_nValue;
+		T m_nValue{};
+
+		dcxNumber() = default;
+
+		dcxNumber(const T& m_nValue)
+			: m_nValue(m_nValue)
+		{
+		}
+
+		bool operator==(const dcxNumber& other) const = default;
 	};
 
 	void setupOSCompatibility(void);
