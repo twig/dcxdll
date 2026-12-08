@@ -718,6 +718,15 @@ struct dcxImage
 		if (!m_tsFilename.empty())
 			m_hBitmap = dcxLoadBitmap(m_hBitmap, m_tsFilename);
 	}
+
+	dcxImage() = default;
+
+	dcxImage(const TString& m_tsFilename, const HBITMAP& m_hBitmap, const HICON& m_hIcon, Gdiplus::Image* m_pImage)
+		: m_tsFilename(m_tsFilename), m_hBitmap(m_hBitmap), m_hIcon(m_hIcon), m_pImage(m_pImage)
+	{
+	}
+
+	bool operator==(const dcxImage& other) const = default;
 };
 
 // id > class > text
@@ -729,6 +738,15 @@ struct xmlStyle
 	// style data can be any attributes the target will take.
 
 	const TiXmlElement* xStyle{}; // pointer to this style in the xml document, ONLY valid while doc exists!
+
+	xmlStyle() = default;
+
+	xmlStyle(const TString& tsID, const TString& tsClass, const TString& tsType, const TiXmlElement* xStyle)
+		: tsID(tsID), tsClass(tsClass), tsType(tsType), xStyle(xStyle)
+	{
+	}
+
+	bool operator==(const xmlStyle& other) const = default;
 };
 using VectorOfStyles = std::vector<xmlStyle>; //!< Vector of XML styles in dcxml
 
@@ -756,6 +774,15 @@ struct xmlIcon
 	TString tsFlags;
 	TString tsSrc;
 	const TiXmlElement* xIcon{}; // pointer to this template in the xml document, ONLY valid while doc exists!
+
+	xmlIcon() = default;
+
+	xmlIcon(const TString& tsID, const TString& tsClass, const TString& tsType, const TString& tsFlags, const TString& tsSrc, const TiXmlElement* xIcon)
+		: tsID(tsID), tsClass(tsClass), tsType(tsType), tsFlags(tsFlags), tsSrc(tsSrc), xIcon(xIcon)
+	{
+	}
+
+	bool operator==(const xmlIcon& other) const = default;
 };
 using VectorOfIcons = std::vector<xmlIcon>; //!< Vector of XML templates in dcxml
 
@@ -887,6 +914,15 @@ struct dcxTextOptions
 	BYTE m_uShadowThickness{ 1 };
 	BYTE m_uGlowSize{ 12 };
 	BYTE m_uAlphaValue{ 255 };
+
+	dcxTextOptions() = default;
+
+	dcxTextOptions(bool m_bUseNewStyle, bool m_bGradientFill, bool m_bHorizGradientFill, bool m_bOutline, bool m_bFilledOutline, bool m_bDoubleOutline, bool m_bGradientOutline, bool m_bHorizGradientOutline, bool m_bShadow, bool m_bNoCtrlCodes, bool m_bTransparent, bool m_bGlow, bool m_bNoColours, bool m_bAlphaBlend, const COLORREF& m_clrText, const COLORREF& m_clrTextBackground, const COLORREF& m_clrGradientTextStart, const COLORREF& m_clrGradientTextEnd, const COLORREF& m_clrGradientOutlineStart, const COLORREF& m_clrGradientOutlineEnd, const COLORREF& m_clrOutline, const COLORREF& m_clrShadow, const COLORREF& m_clrGlow, const BYTE& m_uOutlineSize, const BYTE& m_uShadowXOffset, const BYTE& m_uShadowYOffset, const BYTE& m_uShadowAlpha, const BYTE& m_uShadowThickness, const BYTE& m_uGlowSize, const BYTE& m_uAlphaValue) noexcept
+		: m_bUseNewStyle(m_bUseNewStyle), m_bGradientFill(m_bGradientFill), m_bHorizGradientFill(m_bHorizGradientFill), m_bOutline(m_bOutline), m_bFilledOutline(m_bFilledOutline), m_bDoubleOutline(m_bDoubleOutline), m_bGradientOutline(m_bGradientOutline), m_bHorizGradientOutline(m_bHorizGradientOutline), m_bShadow(m_bShadow), m_bNoCtrlCodes(m_bNoCtrlCodes), m_bTransparent(m_bTransparent), m_bGlow(m_bGlow), m_bNoColours(m_bNoColours), m_bAlphaBlend(m_bAlphaBlend), m_clrText(m_clrText), m_clrTextBackground(m_clrTextBackground), m_clrGradientTextStart(m_clrGradientTextStart), m_clrGradientTextEnd(m_clrGradientTextEnd), m_clrGradientOutlineStart(m_clrGradientOutlineStart), m_clrGradientOutlineEnd(m_clrGradientOutlineEnd), m_clrOutline(m_clrOutline), m_clrShadow(m_clrShadow), m_clrGlow(m_clrGlow), m_uOutlineSize(m_uOutlineSize), m_uShadowXOffset(m_uShadowXOffset), m_uShadowYOffset(m_uShadowYOffset), m_uShadowAlpha(m_uShadowAlpha), m_uShadowThickness(m_uShadowThickness), m_uGlowSize(m_uGlowSize), m_uAlphaValue(m_uAlphaValue)
+	{
+	}
+
+	bool operator==(const dcxTextOptions& other) const = default;
 };
 
 struct dcxTextBreakdown
@@ -896,6 +932,15 @@ struct dcxTextBreakdown
 	COLORREF m_clrBack{ CLR_INVALID };
 	TString m_str;
 	bool m_bTransparent{ true };
+
+	dcxTextBreakdown() = default;
+
+	dcxTextBreakdown(const LOGFONT& m_log, const COLORREF& m_clrText, const COLORREF& m_clrBack, const TString& m_str, bool m_bTransparent)
+		: m_log(m_log), m_clrText(m_clrText), m_clrBack(m_clrBack), m_str(m_str), m_bTransparent(m_bTransparent)
+	{
+	}
+
+	bool operator==(const dcxTextBreakdown& other) const = default;
 };
 std::vector<dcxTextBreakdown> dcxBreakdownmIRCText(const TString& txt);
 std::vector<dcxTextBreakdown> dcxBreakdownmIRCText(const LPCWSTR txt, UINT len);
