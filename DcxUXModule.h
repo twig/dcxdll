@@ -5,62 +5,34 @@
 #include "dcxmodule.h"
 
 //SetWindowTheme
-typedef HRESULT(WINAPI* PFNSETTHEME)(_In_ HWND hwnd, _In_opt_ LPCWSTR pszSubAppName, _In_opt_ LPCWSTR pszSubIdList);
 //IsThemeActive
-typedef BOOL(WINAPI* PFNISTHEMEACTIVE)();
 //OpenThemeData
-typedef HTHEME(WINAPI* PFNOPENTHEMEDATA)(_In_opt_ HWND, _In_ LPCWSTR);
 //CloseThemeData
-typedef HRESULT(WINAPI* PFNCLOSETHEMEDATA)(_In_ HTHEME);
 //DrawThemeBackground
-typedef HRESULT(WINAPI* PFNDRAWTHEMEBACKGROUND)(_In_ HTHEME, _In_ HDC, _In_ int, _In_ int, _In_ LPCRECT, _In_opt_ LPCRECT);
 //GetThemeBackgroundContentRect
-typedef HRESULT(WINAPI* PFNGETTHEMEBACKGROUNDCONTENTRECT)(_In_ HTHEME, _In_opt_ HDC, _In_ int, _In_ int, _In_ LPCRECT, _Out_ LPRECT);
 //IsThemeBackgroundPartiallyTransparent
-typedef BOOL(WINAPI* PFNISTHEMEBACKGROUNDPARTIALLYTRANSPARENT)(_In_ HTHEME, _In_ int, _In_ int);
 //DrawThemeParentBackground
-typedef HRESULT(WINAPI* PFNDRAWTHEMEPARENTBACKGROUND)(_In_ HWND, _In_ HDC, _In_opt_ LPCRECT);
 //DrawThemeText
-typedef HRESULT(WINAPI* PFNDRAWTHEMETEXT)(_In_ HTHEME, _In_ HDC, _In_ int, _In_ int, _In_reads_(cchText) LPCWSTR, _In_ int cchText, _In_ DWORD, _In_ DWORD, _In_ LPCRECT);
 //DrawThemeTextEx
-typedef HRESULT(WINAPI* PFNDRAWTHEMETEXTEX)(_In_ HTHEME hTheme, _In_ HDC hdc, _In_ int iPartId, _In_ int iStateId, _In_reads_(cchText) LPCWSTR pszText, _In_ int cchText, _In_ DWORD dwTextFlags, _Inout_ LPRECT pRect, _In_opt_ const DTTOPTS* pOptions);
 //GetThemeBackgroundRegion
-typedef HRESULT(WINAPI* PFNGETTHEMEBACKGROUNDREGION)(_In_ HTHEME, _In_opt_ HDC, _In_ int, _In_ int, _In_ LPCRECT, _Out_ HRGN*);
 //GetWindowTheme
-typedef HTHEME(WINAPI* PFNGETWINDOWTHEME)(_In_ HWND);
 //DrawThemeEdge
-typedef HRESULT(WINAPI* PFNDRAWTHEMEEDGE)(_In_ HTHEME hTheme, _In_ HDC hdc, _In_ int iPartId, _In_ int iStateId, _In_ LPCRECT pDestRect, _In_ UINT uEdge, _In_ UINT uFlags, _Out_opt_ LPRECT pContentRect);
 //GetThemeColor
-typedef HRESULT(WINAPI* PFNGETTHEMECOLOR)(_In_ HTHEME hTheme, _In_ int iPartId, _In_ int iStateId, _In_ int iPropId, _Out_ COLORREF* pColor);
 //GetThemeInt
-typedef HRESULT(WINAPI* PFNGETTHEMEINT)(_In_ HTHEME hTheme, _In_ int iPartId, _In_ int iStateId, _In_ int iPropId, _Out_ int* piVal);
 //GetThemeFont
-typedef HRESULT(WINAPI* PFNGETTHEMEFONT)(_In_ HTHEME hTheme, _In_opt_ HDC hdc, _In_ int iPartId, _In_ int iStateId, _In_ int iPropId, _Out_ LPLOGFONT plog);
 //GetThemeTextExtent
-typedef HRESULT(WINAPI* PFNGETTHEMETEXTEXTENT)(_In_ HTHEME hTheme, _In_ HDC hdc, _In_ int iPartId, _In_ int iStateId, _In_reads_(cchCharCount) LPCWSTR pszText, _In_ int cchCharCount, _In_ DWORD dwTextFlags, _In_opt_ LPCRECT pBoundingRect, _Out_ LPRECT pExtentRect);
 //DrawThemeParentBackgroundEx
-typedef HRESULT(WINAPI* PFNDRAWTHEMEPARENTBACKGROUNDEX)(_In_ HWND, _In_ HDC, _In_ DWORD, _In_opt_ LPCRECT);
 //GetThemeBitmap
-//typedef HRESULT (WINAPI *PFNGETTHEMEBITMAP)(HTHEME hTheme,int iPartId,int iStateId,int iPropId,ULONG dwFlags,HBITMAP *phBitmap);
-typedef HRESULT(WINAPI* PFNGETTHEMEPARTSIZE)(_In_ HTHEME hTheme, _In_ HDC hdc, _In_ int iPartId, _In_ int iStateId, _In_ LPCRECT prc, _In_ THEMESIZE eSize, _Out_ SIZE* psz);
 
 // Vista Function pointers.
 //BufferedPaintInit
-typedef HRESULT(WINAPI* PFNBUFFEREDPAINTINIT)(VOID);
 //BufferedPaintUnInit
-typedef HRESULT(WINAPI* PFNBUFFEREDPAINTUNINIT)(VOID);
 //BeginBufferedPaint
-typedef HPAINTBUFFER(WINAPI* PFNBEGINBUFFEREDPAINT)(_In_ HDC hdcTarget, _In_ LPCRECT prcTarget, _In_ BP_BUFFERFORMAT dwFormat, _In_opt_ BP_PAINTPARAMS* pPaintParams, _Out_ HDC* phdc);
 //EndBufferedPaint
-typedef HRESULT(WINAPI* PFNENDBUFFEREDPAINT)(_In_ HPAINTBUFFER hBufferedPaint, _In_ BOOL fUpdateTarget);
 //BufferedPaintSetAlpha
-typedef HRESULT(WINAPI* PFNBUFFEREDPAINTSETALPHA)(_In_ HPAINTBUFFER hBufferedPaint, _In_opt_ LPCRECT prc, _In_ BYTE alpha);
 //BufferedPaintClear
-typedef HRESULT(WINAPI* PFNBUFFEREDPAINTCLEAR)(_In_ HPAINTBUFFER hBufferedPaint, _In_opt_ LPCRECT prc);
 //HitTestThemeBackground
-typedef HRESULT(WINAPI* PFNHITTESTTHEMEBACKGROUND)(_In_ HTHEME hTheme, _In_ HDC hdc, _In_ int iPartId, _In_ int iStateId, _In_ DWORD dwOptions, _In_ LPCRECT pRect, _In_ HRGN hrgn, _In_ POINT ptTest, _Out_ WORD* pwHitTestCode);
 //GetThemeRect
-typedef HRESULT(WINAPI* PFNGETTHEMERECT)(_In_ HTHEME hTheme, _In_ int iPartId, _In_ int iStateId, _In_ int iPropId, _Out_ LPRECT pRect);
 
 //BeginBufferedAnimation
 //BeginPanningFeedback
@@ -194,39 +166,39 @@ using PFNISDARKMODEALLOWEDFORAPP = bool (WINAPI*)(); // ordinal 139
 class DcxUXModule final
 	: public DcxModule
 {
-	static inline PFNSETTHEME SetWindowThemeUx = nullptr;
-	static inline PFNISTHEMEACTIVE IsThemeActiveUx = nullptr;
-	static inline PFNOPENTHEMEDATA OpenThemeDataUx = nullptr;
-	static inline PFNCLOSETHEMEDATA CloseThemeDataUx = nullptr;
-	static inline PFNDRAWTHEMEBACKGROUND DrawThemeBackgroundUx = nullptr;
-	static inline PFNGETTHEMEBACKGROUNDCONTENTRECT GetThemeBackgroundContentRectUx = nullptr;
-	static inline PFNISTHEMEBACKGROUNDPARTIALLYTRANSPARENT IsThemeBackgroundPartiallyTransparentUx = nullptr;
-	static inline PFNDRAWTHEMEPARENTBACKGROUND DrawThemeParentBackgroundUx = nullptr;
-	static inline PFNDRAWTHEMETEXT DrawThemeTextUx = nullptr;
-	static inline PFNDRAWTHEMETEXTEX DrawThemeTextExUx = nullptr;
-	static inline PFNGETTHEMEBACKGROUNDREGION GetThemeBackgroundRegionUx = nullptr;
-	static inline PFNGETWINDOWTHEME GetWindowThemeUx = nullptr;
-	static inline PFNDRAWTHEMEEDGE DrawThemeEdgeUx = nullptr;
-	static inline PFNGETTHEMECOLOR GetThemeColorUx = nullptr;
-	static inline PFNGETTHEMEINT GetThemeIntUx = nullptr;
-	static inline PFNGETTHEMEFONT GetThemeFontUx = nullptr;
-	static inline PFNGETTHEMETEXTEXTENT GetThemeTextExtentUx = nullptr;
-	static inline PFNDRAWTHEMEPARENTBACKGROUNDEX DrawThemeParentBackgroundExUx = nullptr;
-	static inline PFNGETTHEMERECT GetThemeRectUx = nullptr;
-	static inline PFNGETTHEMEPARTSIZE GetThemePartSizeUx = nullptr;
-	static inline decltype(::GetThemeBitmap)* GetThemeBitmapUx = nullptr;
+	MAKE_PROC_PTR(SetWindowTheme);
+	MAKE_PROC_PTR(IsThemeActive);
+	MAKE_PROC_PTR(OpenThemeData);
+	MAKE_PROC_PTR(CloseThemeData);
+	MAKE_PROC_PTR(DrawThemeBackground);
+	MAKE_PROC_PTR(GetThemeBackgroundContentRect);
+	MAKE_PROC_PTR(IsThemeBackgroundPartiallyTransparent);
+	MAKE_PROC_PTR(DrawThemeParentBackground);
+	MAKE_PROC_PTR(DrawThemeText);
+	MAKE_PROC_PTR(DrawThemeTextEx);
+	MAKE_PROC_PTR(GetThemeBackgroundRegion);
+	MAKE_PROC_PTR(GetWindowTheme);
+	MAKE_PROC_PTR(DrawThemeEdge);
+	MAKE_PROC_PTR(GetThemeColor);
+	MAKE_PROC_PTR(GetThemeInt);
+	MAKE_PROC_PTR(GetThemeFont);
+	MAKE_PROC_PTR(GetThemeTextExtent);
+	MAKE_PROC_PTR(DrawThemeParentBackgroundEx);
+	MAKE_PROC_PTR(GetThemeRect);
+	MAKE_PROC_PTR(GetThemePartSize);
+	MAKE_PROC_PTR(GetThemeBitmap);
 
 	// Vista Function pointers.
-	static inline PFNBUFFEREDPAINTINIT BufferedPaintInitUx = nullptr;
-	static inline PFNBUFFEREDPAINTUNINIT BufferedPaintUnInitUx = nullptr;
-	static inline PFNBEGINBUFFEREDPAINT BeginBufferedPaintUx = nullptr;
-	static inline PFNENDBUFFEREDPAINT EndBufferedPaintUx = nullptr;
-	static inline PFNBUFFEREDPAINTSETALPHA BufferedPaintSetAlphaUx = nullptr;
-	static inline PFNBUFFEREDPAINTCLEAR BufferedPaintClearUx = nullptr;
-	static inline PFNHITTESTTHEMEBACKGROUND HitTestThemeBackgroundUx = nullptr;
+	MAKE_PROC_PTR(BufferedPaintInit);
+	MAKE_PROC_PTR(BufferedPaintUnInit);
+	MAKE_PROC_PTR(BeginBufferedPaint);
+	MAKE_PROC_PTR(EndBufferedPaint);
+	MAKE_PROC_PTR(BufferedPaintSetAlpha);
+	MAKE_PROC_PTR(BufferedPaintClear);
+	MAKE_PROC_PTR(HitTestThemeBackground);
 
 	// Win10+ functions
-	static inline decltype(::OpenThemeDataForDpi)* OpenThemeDataForDpiUx = nullptr;
+	MAKE_PROC_PTR(OpenThemeDataForDpi);
 	// undocumented...
 	// 1809 17763
 	static inline PFNSHOULDAPPSUSEDARKMODE ShouldAppsUseDarkModeUx = nullptr;

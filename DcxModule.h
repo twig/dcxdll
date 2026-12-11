@@ -6,6 +6,10 @@
 #include <shlwapi.h>
 #include "mIRCLinker.h"
 
+#define STRINGIFY(proc) #proc
+#define MAKE_PROC_PTR(proc) static inline decltype(::proc)* proc ## Ux = nullptr
+#define ASSIGN_PROC(proc) proc ## Ux = reinterpret_cast<decltype(::proc)*>(GetProcAddress(m_hModule, STRINGIFY(proc)));
+
 //class Dcx;
 
 #ifdef __INTEL_COMPILER // Defined when using Intel C++ Compiler.

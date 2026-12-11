@@ -22,10 +22,10 @@ bool DcxDCompModule::load()
 	if (m_hModule)
 	{
 		// Get function pointers.
-		DCompositionCreateDeviceUx = reinterpret_cast<decltype(::DCompositionCreateDevice)*>(::GetProcAddress(m_hModule, "DCompositionCreateDevice"));
-		DCompositionCreateDevice2Ux = reinterpret_cast<decltype(::DCompositionCreateDevice2)*>(::GetProcAddress(m_hModule, "DCompositionCreateDevice2"));
-		DCompositionCreateDevice3Ux = reinterpret_cast<decltype(::DCompositionCreateDevice3)*>(::GetProcAddress(m_hModule, "DCompositionCreateDevice3"));
-		DCompositionCreateSurfaceHandleUx = reinterpret_cast<decltype(::DCompositionCreateSurfaceHandle)*>(::GetProcAddress(m_hModule, "DCompositionCreateSurfaceHandle"));
+		ASSIGN_PROC(DCompositionCreateDevice);
+		ASSIGN_PROC(DCompositionCreateDevice2);
+		ASSIGN_PROC(DCompositionCreateDevice3);
+		ASSIGN_PROC(DCompositionCreateSurfaceHandle);
 
 		if (DCompositionCreateDevice2Ux)
 		{
@@ -59,10 +59,26 @@ bool DcxDCompModule::unload() noexcept
 #pragma warning(pop)
 
 
+HRESULT DcxDCompModule::dcxDCompositionCreateDevice(IDXGIDevice* dxgiDevice, REFIID iid, void** dcompositionDevice) noexcept
+{
+	if (DCompositionCreateDeviceUx)
+		return DCompositionCreateDeviceUx(dxgiDevice, iid, dcompositionDevice);
+
+	return E_NOTIMPL;
+}
+
 HRESULT DcxDCompModule::dcxDCompositionCreateDevice2(IUnknown* renderingDevice, REFIID iid, void** dcompositionDevice) noexcept
 {
 	if (DCompositionCreateDevice2Ux)
 		return DCompositionCreateDevice2Ux(renderingDevice, iid, dcompositionDevice);
+
+	return E_NOTIMPL;
+}
+
+HRESULT DcxDCompModule::dcxDCompositionCreateDevice3(IUnknown* renderingDevice, REFIID iid, void** dcompositionDevice) noexcept
+{
+	if (DCompositionCreateDevice3Ux)
+		return DCompositionCreateDevice3Ux(renderingDevice, iid, dcompositionDevice);
 
 	return E_NOTIMPL;
 }

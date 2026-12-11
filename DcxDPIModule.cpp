@@ -26,9 +26,6 @@ bool DcxDPIModule::load()
 #pragma warning(disable: 4191)
 #pragma warning(disable: 26493)	//warning C26493 : Don't use C-style casts that would perform a static_cast downcast, const_cast, or reinterpret_cast. (type.4: http://go.microsoft.com/fwlink/p/?LinkID=620420)
 
-#define STRINGIFY(proc) #proc
-#define ASSIGN_PROC(proc) proc ## Ux = reinterpret_cast<decltype(::proc)*>(GetProcAddress(m_hModule, STRINGIFY(proc)));
-
 		ASSIGN_PROC(AdjustWindowRectExForDpi);
 		ASSIGN_PROC(AreDpiAwarenessContextsEqual);
 		ASSIGN_PROC(EnableNonClientDpiScaling);

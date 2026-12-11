@@ -9,17 +9,17 @@
 class DcxDCompModule final
 	: public DcxModule
 {
-	static inline decltype(::DCompositionCreateDevice)* DCompositionCreateDeviceUx = nullptr;
-	static inline decltype(::DCompositionCreateDevice2)* DCompositionCreateDevice2Ux = nullptr;
-	static inline decltype(::DCompositionCreateDevice3)* DCompositionCreateDevice3Ux = nullptr;
-	static inline decltype(::DCompositionCreateSurfaceHandle)* DCompositionCreateSurfaceHandleUx = nullptr;
-	static inline decltype(::DCompositionAttachMouseDragToHwnd)* DCompositionAttachMouseDragToHwndUx = nullptr;
-	static inline decltype(::DCompositionAttachMouseWheelToHwnd)* DCompositionAttachMouseWheelToHwndUx = nullptr;
-	static inline decltype(::DCompositionBoostCompositorClock)* DCompositionBoostCompositorClockUx = nullptr;
-	static inline decltype(::DCompositionGetFrameId)* DCompositionGetFrameIdUx = nullptr;
-	static inline decltype(::DCompositionGetStatistics)* DCompositionGetStatisticsUx = nullptr;
-	static inline decltype(::DCompositionGetTargetStatistics)* DCompositionGetTargetStatisticsUx = nullptr;
-	static inline decltype(::DCompositionWaitForCompositorClock)* DCompositionWaitForCompositorClockUx = nullptr;
+	MAKE_PROC_PTR(DCompositionCreateDevice);
+	MAKE_PROC_PTR(DCompositionCreateDevice2);
+	MAKE_PROC_PTR(DCompositionCreateDevice3);
+	MAKE_PROC_PTR(DCompositionCreateSurfaceHandle);
+	MAKE_PROC_PTR(DCompositionAttachMouseDragToHwnd);
+	MAKE_PROC_PTR(DCompositionAttachMouseWheelToHwnd);
+	MAKE_PROC_PTR(DCompositionBoostCompositorClock);
+	MAKE_PROC_PTR(DCompositionGetFrameId);
+	MAKE_PROC_PTR(DCompositionGetStatistics);
+	MAKE_PROC_PTR(DCompositionGetTargetStatistics);
+	MAKE_PROC_PTR(DCompositionWaitForCompositorClock);
 
 public:
 	constexpr DcxDCompModule(void) noexcept
@@ -35,10 +35,8 @@ public:
 	bool load(void) final;
 	bool unload(void) noexcept final;
 
-	static HRESULT dcxDCompositionCreateDevice2(
-		_In_opt_ IUnknown* renderingDevice,
-		_In_ REFIID iid,
-		_Outptr_ void** dcompositionDevice
-	) noexcept;
+	static HRESULT dcxDCompositionCreateDevice(_In_opt_ IDXGIDevice* dxgiDevice, _In_ REFIID iid, _Outptr_ void** dcompositionDevice) noexcept;
+	static HRESULT dcxDCompositionCreateDevice2(_In_opt_ IUnknown* renderingDevice, _In_ REFIID iid, _Outptr_ void** dcompositionDevice) noexcept;
+	static HRESULT dcxDCompositionCreateDevice3(_In_opt_ IUnknown* renderingDevice, _In_ REFIID iid, _Outptr_ void** dcompositionDevice) noexcept;
 };
 #endif // _DCXDCOMPMODULE_H_

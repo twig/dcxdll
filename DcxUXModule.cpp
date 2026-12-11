@@ -26,42 +26,41 @@ bool DcxUXModule::load()
 #pragma warning(disable: 4191)
 #pragma warning(disable: 26493)	//warning C26493 : Don't use C-style casts that would perform a static_cast downcast, const_cast, or reinterpret_cast. (type.4: http://go.microsoft.com/fwlink/p/?LinkID=620420)
 
-		SetWindowThemeUx = (PFNSETTHEME)GetProcAddress(m_hModule, "SetWindowTheme");
-		IsThemeActiveUx = (PFNISTHEMEACTIVE)GetProcAddress(m_hModule, "IsThemeActive");
-		OpenThemeDataUx = (PFNOPENTHEMEDATA)GetProcAddress(m_hModule, "OpenThemeData");
-		CloseThemeDataUx = (PFNCLOSETHEMEDATA)GetProcAddress(m_hModule, "CloseThemeData");
-		DrawThemeBackgroundUx = (PFNDRAWTHEMEBACKGROUND)GetProcAddress(m_hModule, "DrawThemeBackground");
-		GetThemeBackgroundContentRectUx = (PFNGETTHEMEBACKGROUNDCONTENTRECT)GetProcAddress(m_hModule, "GetThemeBackgroundContentRect");
-		IsThemeBackgroundPartiallyTransparentUx = (PFNISTHEMEBACKGROUNDPARTIALLYTRANSPARENT)GetProcAddress(m_hModule, "IsThemeBackgroundPartiallyTransparent");
-		DrawThemeParentBackgroundUx = (PFNDRAWTHEMEPARENTBACKGROUND)GetProcAddress(m_hModule, "DrawThemeParentBackground");
-		DrawThemeTextUx = (PFNDRAWTHEMETEXT)GetProcAddress(m_hModule, "DrawThemeText");
-		DrawThemeTextExUx = (PFNDRAWTHEMETEXTEX)GetProcAddress(m_hModule, "DrawThemeTextEx");
-		GetThemeBackgroundRegionUx = (PFNGETTHEMEBACKGROUNDREGION)GetProcAddress(m_hModule, "GetThemeBackgroundRegion");
-		GetWindowThemeUx = (PFNGETWINDOWTHEME)GetProcAddress(m_hModule, "GetWindowTheme");
-		DrawThemeEdgeUx = (PFNDRAWTHEMEEDGE)GetProcAddress(m_hModule, "DrawThemeEdge");
-		GetThemeColorUx = (PFNGETTHEMECOLOR)GetProcAddress(m_hModule, "GetThemeColor");
-		GetThemeIntUx = (PFNGETTHEMEINT)GetProcAddress(m_hModule, "GetThemeInt");
-		GetThemeFontUx = (PFNGETTHEMEFONT)GetProcAddress(m_hModule, "GetThemeFont");
-		GetThemeTextExtentUx = (PFNGETTHEMETEXTEXTENT)GetProcAddress(m_hModule, "GetThemeTextExtent");
-		GetThemeRectUx = (PFNGETTHEMERECT)GetProcAddress(m_hModule, "GetThemeRect");
-		GetThemePartSizeUx = (PFNGETTHEMEPARTSIZE)GetProcAddress(m_hModule, "GetThemePartSize");
-		GetThemeBitmapUx = reinterpret_cast<decltype(::GetThemeBitmap)*>(::GetProcAddress(m_hModule, "GetThemeBitmap"));
+		ASSIGN_PROC(SetWindowTheme);
+		ASSIGN_PROC(IsThemeActive);
+		ASSIGN_PROC(OpenThemeData);
+		ASSIGN_PROC(CloseThemeData);
+		ASSIGN_PROC(DrawThemeBackground);
+		ASSIGN_PROC(GetThemeBackgroundContentRect);
+		ASSIGN_PROC(IsThemeBackgroundPartiallyTransparent);
+		ASSIGN_PROC(DrawThemeParentBackground);
+		ASSIGN_PROC(DrawThemeText);
+		ASSIGN_PROC(DrawThemeTextEx);
+		ASSIGN_PROC(GetThemeBackgroundRegion);
+		ASSIGN_PROC(GetWindowTheme);
+		ASSIGN_PROC(DrawThemeEdge);
+		ASSIGN_PROC(GetThemeColor);
+		ASSIGN_PROC(GetThemeInt);
+		ASSIGN_PROC(GetThemeFont);
+		ASSIGN_PROC(GetThemeTextExtent);
+		ASSIGN_PROC(GetThemeRect);
+		ASSIGN_PROC(GetThemePartSize);
+		ASSIGN_PROC(GetThemeBitmap);
 
 		// Get Vista function pointers.
-		DrawThemeParentBackgroundExUx = (PFNDRAWTHEMEPARENTBACKGROUNDEX)GetProcAddress(m_hModule, "DrawThemeParentBackgroundEx"); // Vista ONLY!
-		//GetThemeBitmapUx = (PFNGETTHEMEBITMAP) GetProcAddress(UXModule, "GetThemeBitmap");
-		BufferedPaintInitUx = (PFNBUFFEREDPAINTINIT)GetProcAddress(m_hModule, "BufferedPaintInit");
-		BufferedPaintUnInitUx = (PFNBUFFEREDPAINTUNINIT)GetProcAddress(m_hModule, "BufferedPaintUnInit");
-		BeginBufferedPaintUx = (PFNBEGINBUFFEREDPAINT)GetProcAddress(m_hModule, "BeginBufferedPaint");
-		EndBufferedPaintUx = (PFNENDBUFFEREDPAINT)GetProcAddress(m_hModule, "EndBufferedPaint");
-		BufferedPaintSetAlphaUx = (PFNBUFFEREDPAINTSETALPHA)GetProcAddress(m_hModule, "BufferedPaintSetAlpha");
-		BufferedPaintClearUx = (PFNBUFFEREDPAINTCLEAR)GetProcAddress(m_hModule, "BufferedPaintClear");
-		HitTestThemeBackgroundUx = (PFNHITTESTTHEMEBACKGROUND)GetProcAddress(m_hModule, "HitTestThemeBackground");
+		ASSIGN_PROC(DrawThemeParentBackgroundEx);
+		ASSIGN_PROC(BufferedPaintInit);
+		ASSIGN_PROC(BufferedPaintUnInit);
+		ASSIGN_PROC(BeginBufferedPaint);
+		ASSIGN_PROC(EndBufferedPaint);
+		ASSIGN_PROC(BufferedPaintSetAlpha);
+		ASSIGN_PROC(BufferedPaintClear);
+		ASSIGN_PROC(HitTestThemeBackground);
 
 		if (Dcx::VersInfo.isWin10())
 		{
 			// Win10+
-			OpenThemeDataForDpiUx = reinterpret_cast<decltype(::OpenThemeDataForDpi)*>(::GetProcAddress(m_hModule, "OpenThemeDataForDpi"));
+			ASSIGN_PROC(OpenThemeDataForDpi);
 			OpenNcThemeDataUx = reinterpret_cast<PFNOPENNCTHEMEDATA>(GetProcAddress(m_hModule, MAKEINTRESOURCEA(49)));
 			RefreshImmersiveColorPolicyStateUx = reinterpret_cast<PFNREFRESHIMMERSIVECOLORPOLICYSTATE>(GetProcAddress(m_hModule, MAKEINTRESOURCEA(104)));
 			GetIsImmersiveColorUsingHighContrastUx = reinterpret_cast<PFNGETISIMMERSIVECOLORUSINGHIGHCONTRAST>(GetProcAddress(m_hModule, MAKEINTRESOURCEA(106)));

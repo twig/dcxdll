@@ -35,10 +35,10 @@ bool DcxWebView2Module::load()
 #pragma warning(disable: 4191)
 #pragma warning(disable: 26493)	//warning C26493 : Don't use C-style casts that would perform a static_cast downcast, const_cast, or reinterpret_cast. (type.4: http://go.microsoft.com/fwlink/p/?LinkID=620420)
 
-		GetAvailableCoreWebView2BrowserVersionStringUx = reinterpret_cast<decltype(::GetAvailableCoreWebView2BrowserVersionString)*>(::GetProcAddress(m_hModule, "GetAvailableCoreWebView2BrowserVersionString"));
-		CreateCoreWebView2EnvironmentWithOptionsUx = reinterpret_cast<decltype(::CreateCoreWebView2EnvironmentWithOptions)*>(::GetProcAddress(m_hModule, "CreateCoreWebView2EnvironmentWithOptions"));
-		CreateCoreWebView2EnvironmentUx = reinterpret_cast<decltype(::CreateCoreWebView2Environment)*>(::GetProcAddress(m_hModule, "CreateCoreWebView2Environment"));
-		CompareBrowserVersionsUx = reinterpret_cast<decltype(::CompareBrowserVersions)*>(::GetProcAddress(m_hModule, "CompareBrowserVersions"));
+		ASSIGN_PROC(GetAvailableCoreWebView2BrowserVersionString);
+		ASSIGN_PROC(CreateCoreWebView2EnvironmentWithOptions);
+		ASSIGN_PROC(CreateCoreWebView2Environment);
+		ASSIGN_PROC(CompareBrowserVersions);
 
 #pragma warning(pop)
 

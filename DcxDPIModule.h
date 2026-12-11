@@ -7,31 +7,31 @@
 class DcxDPIModule final
 	: public DcxModule
 {
-	static inline decltype(::AdjustWindowRectExForDpi)* AdjustWindowRectExForDpiUx = nullptr;
-	static inline decltype(::AreDpiAwarenessContextsEqual)* AreDpiAwarenessContextsEqualUx = nullptr;
-	static inline decltype(::EnableNonClientDpiScaling)* EnableNonClientDpiScalingUx = nullptr;
-	static inline decltype(::GetAwarenessFromDpiAwarenessContext)* GetAwarenessFromDpiAwarenessContextUx = nullptr;
-	static inline decltype(::GetDialogControlDpiChangeBehavior)* GetDialogControlDpiChangeBehaviorUx = nullptr;
-	static inline decltype(::GetDialogDpiChangeBehavior)* GetDialogDpiChangeBehaviorUx = nullptr;
-	static inline decltype(::GetDpiAwarenessContextForProcess)* GetDpiAwarenessContextForProcessUx = nullptr;
-	static inline decltype(::GetDpiForSystem)* GetDpiForSystemUx = nullptr;
-	static inline decltype(::GetDpiForWindow)* GetDpiForWindowUx = nullptr;
-	static inline decltype(::GetDpiFromDpiAwarenessContext)* GetDpiFromDpiAwarenessContextUx = nullptr;
-	static inline decltype(::GetSystemDpiForProcess)* GetSystemDpiForProcessUx = nullptr;
-	static inline decltype(::GetSystemMetricsForDpi)* GetSystemMetricsForDpiUx = nullptr;
-	static inline decltype(::GetThreadDpiAwarenessContext)* GetThreadDpiAwarenessContextUx = nullptr;
-	static inline decltype(::GetThreadDpiHostingBehavior)* GetThreadDpiHostingBehaviorUx = nullptr;
-	static inline decltype(::GetWindowDpiAwarenessContext)* GetWindowDpiAwarenessContextUx = nullptr;
-	static inline decltype(::GetWindowDpiHostingBehavior)* GetWindowDpiHostingBehaviorUx = nullptr;
-	static inline decltype(::InheritWindowMonitor)* InheritWindowMonitorUx = nullptr;
-	static inline decltype(::IsValidDpiAwarenessContext)* IsValidDpiAwarenessContextUx = nullptr;
-	static inline decltype(::SetDialogControlDpiChangeBehavior)* SetDialogControlDpiChangeBehaviorUx = nullptr;
-	static inline decltype(::SetDialogDpiChangeBehavior)* SetDialogDpiChangeBehaviorUx = nullptr;
-	static inline decltype(::SetProcessDpiAwarenessContext)* SetProcessDpiAwarenessContextUx = nullptr;
-	static inline decltype(::SetThreadCursorCreationScaling)* SetThreadCursorCreationScalingUx = nullptr;
-	static inline decltype(::SetThreadDpiAwarenessContext)* SetThreadDpiAwarenessContextUx = nullptr;
-	static inline decltype(::SetThreadDpiHostingBehavior)* SetThreadDpiHostingBehaviorUx = nullptr;
-	static inline decltype(::SystemParametersInfoForDpi)* SystemParametersInfoForDpiUx = nullptr;
+	MAKE_PROC_PTR(AdjustWindowRectExForDpi);
+	MAKE_PROC_PTR(AreDpiAwarenessContextsEqual);
+	MAKE_PROC_PTR(EnableNonClientDpiScaling);
+	MAKE_PROC_PTR(GetAwarenessFromDpiAwarenessContext);
+	MAKE_PROC_PTR(GetDialogControlDpiChangeBehavior);
+	MAKE_PROC_PTR(GetDialogDpiChangeBehavior);
+	MAKE_PROC_PTR(GetDpiAwarenessContextForProcess);
+	MAKE_PROC_PTR(GetDpiForSystem);
+	MAKE_PROC_PTR(GetDpiForWindow);
+	MAKE_PROC_PTR(GetDpiFromDpiAwarenessContext);
+	MAKE_PROC_PTR(GetSystemDpiForProcess);
+	MAKE_PROC_PTR(GetSystemMetricsForDpi);
+	MAKE_PROC_PTR(GetThreadDpiAwarenessContext);
+	MAKE_PROC_PTR(GetThreadDpiHostingBehavior);
+	MAKE_PROC_PTR(GetWindowDpiAwarenessContext);
+	MAKE_PROC_PTR(GetWindowDpiHostingBehavior);
+	MAKE_PROC_PTR(InheritWindowMonitor);
+	MAKE_PROC_PTR(IsValidDpiAwarenessContext);
+	MAKE_PROC_PTR(SetDialogControlDpiChangeBehavior);
+	MAKE_PROC_PTR(SetDialogDpiChangeBehavior);
+	MAKE_PROC_PTR(SetProcessDpiAwarenessContext);
+	MAKE_PROC_PTR(SetThreadCursorCreationScaling);
+	MAKE_PROC_PTR(SetThreadDpiAwarenessContext);
+	MAKE_PROC_PTR(SetThreadDpiHostingBehavior);
+	MAKE_PROC_PTR(SystemParametersInfoForDpi);
 
 public:
 	constexpr DcxDPIModule(void) noexcept
