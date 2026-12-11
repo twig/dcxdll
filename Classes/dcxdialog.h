@@ -427,6 +427,10 @@ public:
 
 	const bool isIDValid(_In_ const UINT ID, _In_ const bool bUnused = false) const noexcept;
 
+	void UpdateAllMulticombos() noexcept;
+	bool AddMultiComboToUpdateList(HWND hwnd);
+	bool DelMultiComboFromUpdateList(HWND hwnd) noexcept;
+
 	void UpdateAllToolbars(int iWidth, int iHeight) noexcept;
 
 	void createTooltip(const TString& tsFlags);
@@ -449,6 +453,7 @@ private:
 	VectorOfControlPtrs m_vpControls; //!< Vector of DCX Controls
 	VectorOfInts m_vZLayers;
 	VectorOfInts::size_type m_zLayerCurrent{};
+	std::vector<HWND> m_MultiComboList;
 
 	VectorOfDragListPtrs m_vDragLists; //!< Registered draglists
 

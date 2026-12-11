@@ -28,10 +28,13 @@ DcxMultiCombo::DcxMultiCombo(const UINT ID, gsl::strict_not_null<DcxDialog* cons
 		DcxUXModule::dcxSetWindowTheme(m_Hwnd, L" ", L" ");
 
 	setNoThemed(ws.m_NoTheme);
+
+	p_Dialog->AddMultiComboToUpdateList(m_Hwnd);
 }
 
 DcxMultiCombo::~DcxMultiCombo() noexcept
 {
+	this->getParentDialog()->DelMultiComboFromUpdateList(m_Hwnd);
 }
 
 LRESULT DcxMultiCombo::OurMessage(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bParsed)

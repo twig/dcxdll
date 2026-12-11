@@ -2370,8 +2370,7 @@ LRESULT WINAPI DcxDialog::WindowProc(HWND mHwnd, UINT uMsg, WPARAM wParam, LPARA
 		if (dcx_testflag(p_this->m_dEventMask, DCX_EVENT_MOVE))
 			p_this->execAlias(TEXT("moving,0"));
 
-		for (auto bars = FindWindowEx(mHwnd, nullptr, DCX_MULTICOMBOCLASS, nullptr); bars; bars = FindWindowEx(mHwnd, bars, DCX_MULTICOMBOCLASS, nullptr))
-			SendMessage(bars, MC_WM_UPDATEDROPRECT, 0U, 0);
+		p_this->UpdateAllMulticombos();
 		break;
 	}
 
@@ -4074,6 +4073,27 @@ const bool DcxDialog::isIDValid(_In_ const UINT ID, _In_ const bool bUnused) con
 		return ((ID > (mIRC_ID_OFFSET - 1)) && !IsWindow(GetDlgItem(m_Hwnd, gsl::narrow_cast<int>(ID))) && (!getControlByID(ID)));
 	//a control that already exists.
 	return ((ID > (mIRC_ID_OFFSET - 1)) && (IsWindow(GetDlgItem(m_Hwnd, gsl::narrow_cast<int>(ID))) || (getControlByID(ID))));
+}
+
+void DcxDialog::UpdateAllMulticombos() noexcept
+{
+	//for (auto bars = FindWindowExW(m_Hwnd, nullptr, DCX_MULTICOMBOCLASS, nullptr); bars; bars = FindWindowExW(m_Hwnd, bars, DCX_MULTICOMBOCLASS, nullptr))
+	//	SendMessageW(bars, MC_WM_UPDATEDROPRECT, 0U, 0);
+
+	for (auto& a : m_MultiComboList)
+		SendMessageW(a, MC_WM_UPDATEDROPRECT, 0U, 0);
+}
+
+bool DcxDialog::AddMultiComboToUpdateList(HWND hwnd)
+{
+	m_MultiComboList.emplace_back(hwnd);
+	return true;
+}
+
+bool DcxDialog::DelMultiComboFromUpdateList(HWND hwnd) noexcept
+{
+	Dcx::eraseIfFound(m_MultiComboList, hwnd);
+	return true;
 }
 
 void DcxDialog::UpdateAllToolbars(int iWidth, int iHeight) noexcept
