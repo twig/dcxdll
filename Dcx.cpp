@@ -981,7 +981,35 @@ namespace Dcx
 				});
 		return vRanges;
 	}
-	void CallOnRange(_In_ const TString& tsItems, _In_ int iMax, _In_ int iAdjust, _In_ const std::function<void(int iItem)> &fnt)
+
+	//void CallOnRange(_In_ const TString& tsItems, _In_ int iMax, _In_ int iAdjust, _In_ const std::function<void(int iItem)>& fnt)
+	//{
+	//	CallOnRange(tsItems, iMax, 0, iAdjust, fnt);
+	//}
+	//
+	//void CallOnRange(_In_ const TString& tsItems, _In_ int iMax, _In_ int iMin, _In_ int iAdjust, _In_ const std::function<void(int iItem)>& fnt)
+	//{
+	//	const int iAdjustedMax = (iMax - iAdjust);
+	//	const auto itEnd = tsItems.end();
+	//	for (auto itStart = tsItems.begin(TSCOMMACHAR); itStart != itEnd; ++itStart)
+	//	{
+	//		const auto tsLine(*itStart);
+	//		const auto rItems = Dcx::make_range(tsLine, iMax, iAdjust);
+	//
+	//		if ((rItems.b < iMin) || (rItems.e < iMin) || (rItems.b > rItems.e))
+	//			throw DcxExceptions::dcxOutOfRange();
+	//
+	//		for (const auto iItem : rItems)
+	//		{
+	//			if (iItem > iAdjustedMax)
+	//				throw DcxExceptions::dcxOutOfRange();
+	//
+	//			fnt(iItem);
+	//		}
+	//	}
+	//}
+
+	void CallOnRange(_In_ const TString& tsItems, _In_ int iMax, _In_ int iAdjust, _In_ const std::function<void(int iItem)>& fnt)
 	{
 		const int iAdjustedMax = (iMax - iAdjust);
 		const auto itEnd = tsItems.end();
@@ -1008,15 +1036,15 @@ namespace Dcx
 		if ((Range.b < 0) || (Range.e < 0) || (Range.b > Range.e))
 			throw dcxException(TEXT("Invalid range % to %."), Range.b, Range.e);
 
-		for (auto nItem : Range)
+		for (const auto nItem : Range)
 		{
 #if DCX_USE_WRAPPERS
 			const dcxIconResource icon(nItem, tsFilename, bLarge, tsFlags);
-			ImageList_AddIcon(himl, icon.get());
+			Dcx::dcxImageList_AddIcon(himl, icon.get());
 #else
 			if (const HICON icon = dcxLoadIcon(nItem, tsFilename, bLarge, tsFlags); icon)
 			{
-				ImageList_AddIcon(himl, icon);
+				Dcx::dcxImageList_AddIcon(himl, icon);
 				DestroyIcon(icon);
 			}
 #endif
@@ -1029,25 +1057,32 @@ namespace Dcx
 		{
 #if DCX_USE_WRAPPERS
 			const dcxIconResource icon(0, tsFilename, bLarge, tsFlags);
-			ImageList_AddIcon(himl, icon.get());
+			Dcx::dcxImageList_AddIcon(himl, icon.get());
 #else
 			if (const HICON icon = dcxLoadIcon(0, tsFilename, bLarge, tsFlags); icon)
 			{
-				ImageList_AddIcon(himl, icon);
+				Dcx::dcxImageList_AddIcon(himl, icon);
 				DestroyIcon(icon);
 			}
 #endif
 			return;
 		}
 
-		const auto nItemCnt = ExtractIconEx(tsFilename.to_chr(), -1, nullptr, nullptr, 0);
+		//if (tsRanges == L"-1")
+		//{
+		//	// load all icons, flags are ignored.
+		//	AddFileIcons(himl, tsFilename, bLarge, -1);
+		//	return;
+		//}
+
+		const int nItemCnt = ExtractIconExW(tsFilename.to_chr(), -1, nullptr, nullptr, 0);
 		const auto itEnd = tsRanges.end();
 
 		for (auto itStart = tsRanges.begin(TSCOMMACHAR); itStart != itEnd; ++itStart)
 		{
 			const auto tsLine(*itStart);
 
-			const auto r = getItemRange2(tsLine, nItemCnt);
+			const auto r = make_range(tsLine, nItemCnt);	// icons start at zero
 
 			if ((r.b < 0) || (r.e < 0) || (r.b > r.e))
 				throw dcxException(TEXT("Invalid range %."), tsLine);
