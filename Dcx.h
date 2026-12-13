@@ -828,7 +828,7 @@ namespace Dcx
 		explicit operator bool() const noexcept { return m_ok; }
 		bool	m_ok{ false };
 
-		bool operator==(const dcxWindowRect& other) const = default;
+		using dcxRect::operator==;
 	};
 
 	struct dcxClientRect final
@@ -860,7 +860,7 @@ namespace Dcx
 		explicit operator bool() const noexcept { return m_ok; }
 		bool	m_ok{ false };
 
-		bool operator==(const dcxClientRect& other) const = default;
+		using dcxRect::operator==;
 	};
 
 	struct dcxClassName final

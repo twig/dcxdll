@@ -225,7 +225,7 @@ constexpr auto DCX_MAX_GDI_ERRORS = 21;
 // --------------------------------------------------
 #define DLL_VERSION    GIT_DESCRIBE
 #define DLL_BUILD      GIT_HASH
-#define DLL_DEV_BUILD  "73"
+#define DLL_DEV_BUILD  "74"
 #define DCXML_VERSION			1
 #define DCXML_DIALOG_VERSION	2
 #define DCXML_POPUP_VERSION		2
@@ -971,6 +971,8 @@ const char* queryAttribute(const TiXmlElement* element, const char* attribute, c
 //TString queryEvalAttribute(const TiXmlElement* element, const char* attribute, const char* defaultValue = "");
 COLORREF queryColourAttribute(const TiXmlElement* element, const char* attribute, COLORREF defaultValue = CLR_INVALID) noexcept;
 void setColourAttribute(TiXmlElement* element, const char* attribute, COLORREF Value);
+ULONG queryULONGAttribute(const TiXmlElement* element, const char* attribute, ULONG defaultValue = ULONG_MAX) noexcept;
+void setULONGAttribute(TiXmlElement* element, const char* attribute, ULONG Value);
 int queryIntAttribute(const TiXmlElement* element, const char* attribute, const int defaultValue = 0) noexcept;
 //int queryIntAttribute(gsl::not_null<const TiXmlElement *> element, gsl::not_null<const char *> attribute, const int defaultValue = 0);
 //std::optional<int> queryIntAttribute(gsl::not_null<const TiXmlElement *> element, gsl::not_null<const char *> attribute);

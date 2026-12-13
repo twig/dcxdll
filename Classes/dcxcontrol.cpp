@@ -1254,6 +1254,46 @@ TString DcxControl::parseGlobalInfoRequest(const TString& input) const
 		tsResult += m_uDPI;
 	}
 	break;
+	//[N]( [Nn]...)
+	case L"clacells"_hash:
+	{
+		if (!m_pLayoutManager)
+			throw DcxExceptions::dcxInvalidPath();
+
+		auto tsPath(input.getlasttoks());
+		TString tsRes;
+
+		if ((tsPath == L"root") || (tsPath.empty()))
+		{
+			if (auto pRoot = m_pLayoutManager->getRoot(); pRoot)
+				tsRes.addtok(pRoot->getChildCount());
+			else
+				tsRes = L"0";
+		}
+		else {
+			if (auto xctrl = m_pLayoutManager->getCell(tsPath); xctrl)
+			{
+				tsRes.addtok(xctrl->getChildCount());
+			}
+			else
+				tsRes = L"0";
+		}
+
+		tsResult = tsRes;
+	}
+	break;
+
+	case L"clapath"_hash:
+	{
+		TString tsRes;
+		if (auto pCtrl = this->getParentDialog()->getControlByHWND(GetParent(m_Hwnd)); pCtrl)
+		{
+			if (auto pLayout = pCtrl->getLayoutManager(); pLayout)
+				tsRes = pLayout->getCellPath(this);
+		}
+		tsResult = tsRes;
+	}
+	break;
 	default:
 		throw Dcx::dcxException("Invalid property or number of arguments");
 		break;
@@ -1657,7 +1697,7 @@ void DcxControl::fromXml(const TiXmlElement* xDcxml, const TiXmlElement* xCtrl)
 	// check <control> for any style info
 	xmlSetStyle(xCtrl);
 
-	if (const auto clr = gsl::narrow_cast<DWORD>(queryIntAttribute(xCtrl, "eventmask", -1)); clr != MAXDWORD)
+	if (const auto clr = queryULONGAttribute(xCtrl, "eventmask"); clr != ULONG_MAX)
 		this->m_dEventMask = clr;
 
 	if (const auto clr = gsl::narrow_cast<BYTE>(queryIntAttribute(xCtrl, "alpha", 255)); clr != 255)
@@ -1912,8 +1952,9 @@ void DcxControl::setControlFont(const HFONT hFont, const BOOL fRedraw) noexcept
 const RECT DcxControl::getWindowPosition() const noexcept
 {
 #if DCX_USE_WRAPPERS
-	const Dcx::dcxWindowRect rc(m_Hwnd, GetParent(m_Hwnd));
+	if (const Dcx::dcxWindowRect rc(m_Hwnd, GetParent(m_Hwnd)); rc)
 	return rc.CopyRect();
+	return{};
 #else
 	RECT rc{};
 	GetWindowRectParent(m_Hwnd, &rc);
@@ -1951,46 +1992,60 @@ dcxTextStyles DcxControl::parseTextStyles(const TString& tsStyles)
 		switch (std::hash<TString>{}(tsStyle))
 		{
 		case L"shadow"_hash:
+		case L"s"_hash:
 			ts |= dcxTextStyles::Shadow;
 			break;
 		case L"noformat"_hash:
+		case L"nf"_hash:
 			ts |= dcxTextStyles::NoCtrlCodes;
 			break;
 		case L"vgtext"_hash:
+		case L"vgt"_hash:
 			ts |= dcxTextStyles::VertGradientText;
 			break;
 		case L"hgtext"_hash:
+		case L"hgt"_hash:
 			ts |= dcxTextStyles::HorizGradientText;
 			break;
 		case L"outlineonly"_hash:
+		case L"oo"_hash:
 			ts |= dcxTextStyles::OutlineOnly;
 			break;
 		case L"filledoutline"_hash:
+		case L"fo"_hash:
 			ts |= dcxTextStyles::OutlineFilled;
 			break;
 		case L"vgoutline"_hash:
+		case L"vgo"_hash:
 			ts |= dcxTextStyles::VertGradientOutline;
 			break;
 		case L"hgoutline"_hash:
+		case L"hgo"_hash:
 			ts |= dcxTextStyles::HorizGradientOutline;
 			break;
 		case L"nocolours"_hash:
 		case L"nocolors"_hash:
+		case L"nc"_hash:
 			ts |= dcxTextStyles::NoColours;
 			break;
 		case L"glow"_hash:
+		case L"g"_hash:
 			ts |= dcxTextStyles::Glow;
 			break;
 		case L"dbloutline"_hash:
+		case L"do"_hash:
 			ts |= dcxTextStyles::DblOutline;
 			break;
 		case L"transparent"_hash:
+		case L"t"_hash:
 			ts |= dcxTextStyles::Transparent;
 			break;
 		case L"newstyle"_hash:
+		case L"ns"_hash:
 			ts |= dcxTextStyles::NewStyle;
 			break;
 		case L"alpha"_hash:
+		case L"a"_hash:
 			ts |= dcxTextStyles::AlphaBlend;
 			break;
 		default:
@@ -2482,7 +2537,7 @@ LPALPHAINFO DcxControl::SetupAlphaBlend(HDC* hdc, const bool DoubleBuffer)
 GSL_SUPPRESS(type.4)
 GSL_SUPPRESS(i.11)
 GSL_SUPPRESS(r.11)
-void DcxControl::FinishAlphaBlend(LPALPHAINFO ai) noexcept
+void DcxControl::FinishAlphaBlend(LPALPHAINFO ai) const noexcept
 {
 	if (!ai)
 		return;
@@ -3163,6 +3218,7 @@ void DcxControl::toXml(TiXmlElement* const xml) const
 	if (!styles.empty())
 		xml->SetAttribute("styles", styles.c_str());
 	xml->SetAttribute("border", getBorderStyles().c_str());
+
 	if (this->m_clrBackground != CLR_INVALID)
 		setColourAttribute(xml, "bgcolour", this->m_clrBackground);
 	if (this->m_hBorderBrush)
@@ -3188,7 +3244,7 @@ void DcxControl::toXml(TiXmlElement* const xml) const
 		if (const auto tmp = Dcx::dcxToolTip_GetTipTextColor(hTip); tmp != CLR_INVALID)
 			setColourAttribute(xml, "tooltiptextcolour", tmp);
 	}
-	xml->SetAttribute("eventmask", this->m_dEventMask);
+	setULONGAttribute(xml, "eventmask", this->m_dEventMask);
 	if (m_bAlphaBlend && (this->m_iAlphaLevel < 255U))
 		xml->SetAttribute("alpha", gsl::narrow_cast<int>(this->m_iAlphaLevel));
 	if (const auto tsFont = FontToCommand(); !tsFont.empty())
@@ -3299,11 +3355,15 @@ void DcxControl::xmlParseElements(const TString& tsPath, const TiXmlElement* xPa
 		case "pane"_hash:
 		{
 			// its a pane
+			//TString tsTok;
+			//tsTok.addtok(iCLA);
+			//tsCurrentPath.puttok(tsTok, tsCurrentPath.numtok());
+			//xmlAddPane(tsPath, tsCurrentPath, xElement, xTemplate);
+
 			TString tsTok;
 			tsTok.addtok(iCLA);
-			tsCurrentPath.puttok(tsTok, tsCurrentPath.numtok());
 
-			xmlAddPane(tsPath, tsCurrentPath, xElement, xTemplate);
+			xmlAddPane(tsPath, tsTok, xElement, xTemplate);
 
 			++iCLA;
 		}
@@ -3311,6 +3371,8 @@ void DcxControl::xmlParseElements(const TString& tsPath, const TiXmlElement* xPa
 		case "control"_hash:
 		{
 			xmlAddControl(tsPath, tsCurrentPath, xParent, xElement);
+
+			++iCLA;
 		}
 		break;
 		case "calltemplate"_hash:
@@ -3336,19 +3398,47 @@ void DcxControl::xmlAddPane(const TString& tsParentPath, const TString& tsCurren
 	// cascade margin weight
 	auto szCascade = queryAttribute(xElement, "cascade");
 	auto szMargin = queryAttribute(xElement, "margin", "0 0 0 0");
-	const auto iWidth = queryIntAttribute(xElement, "width");
-	const auto iHeight = queryIntAttribute(xElement, "height");
+	auto iWidth = queryIntAttribute(xElement, "width");
+	auto iHeight = queryIntAttribute(xElement, "height");
 	const auto iWeight = queryIntAttribute(xElement, "weight", 1);
+	const auto iMinWidth = queryIntAttribute(xElement, "minwidth");
+	const auto iMinHeight = queryIntAttribute(xElement, "minheight");
+	if (iMinWidth > 0)
+		iWidth = iMinWidth;
+	if (iMinHeight > 0)
+		iHeight = iMinHeight;
+
+	TString tsFlags(L"+p");
+	tsFlags += szCascade;
+	if ((iMinWidth > 0) || (iMinHeight > 0))
+		tsFlags += L'M'; // Min
 
 	// xdid -l dname id root $chr(9) +p id weight w h
 	// name switch options
+	//TString tsInput;
+	//_ts_sprintf(tsInput, L"% % -l cell % \t +p% 0 % % %", pd->getName(), this->getUserID(), tsParentPath, szCascade, iWeight, iWidth, iHeight);
+	//this->parseCommandRequest(tsInput);
+	//_ts_sprintf(tsInput, L"% % -l space % \t + %", pd->getName(), this->getUserID(), tsCurrentPath, szMargin);
+	//this->parseCommandRequest(tsInput);
+	//xmlParseElements(tsCurrentPath, xElement, xTemplate);
+
 	TString tsInput;
-	_ts_sprintf(tsInput, L"% % -l cell % \t +p% 0 % % %", pd->getName(), this->getUserID(), tsParentPath, szCascade, iWeight, iWidth, iHeight);
+	_ts_sprintf(tsInput, L"% % -l cell % \t % 0 % % %", pd->getName(), this->getUserID(), tsParentPath, tsFlags, iWeight, iWidth, iHeight);
 	this->parseCommandRequest(tsInput);
+	if (tsParentPath == L"root")
+	{
 	_ts_sprintf(tsInput, L"% % -l space % \t + %", pd->getName(), this->getUserID(), tsCurrentPath, szMargin);
 	this->parseCommandRequest(tsInput);
+		xmlParseElements(tsCurrentPath, xElement, xTemplate);
+	}
+	else {
+		auto tsPath(tsParentPath);
+		tsPath.addtok(tsCurrentPath);
+		_ts_sprintf(tsInput, L"% % -l space % \t + %", pd->getName(), this->getUserID(), tsPath, szMargin);
+		this->parseCommandRequest(tsInput);
+		xmlParseElements(tsPath, xElement, xTemplate);
+	}
 
-	xmlParseElements(tsCurrentPath, xElement, xTemplate);
 }
 
 bool DcxControl::xmlAddControl(const TString& tsParentPath, const TString& tsCurrentPath, const TiXmlElement* xParent, const TiXmlElement* xCtrl)
@@ -3385,9 +3475,15 @@ bool DcxControl::xmlAddControl(const TString& tsParentPath, const TString& tsCur
 	tsInput.addtok(queryAttribute(xCtrl, "type", "missing"));
 	tsInput.addtok(queryAttribute(xCtrl, "x", "0"));
 	tsInput.addtok(queryAttribute(xCtrl, "y", "0"));
-	const auto iWidth = queryIntAttribute(xCtrl, "width");
+	auto iWidth = queryIntAttribute(xCtrl, "width");
+	auto iHeight = queryIntAttribute(xCtrl, "height");
+	const auto iMinWidth = queryIntAttribute(xCtrl, "minwidth");
+	const auto iMinHeight = queryIntAttribute(xCtrl, "minheight");
+	if (iMinWidth > 0)
+		iWidth = iMinWidth;
+	if (iMinHeight > 0)
+		iHeight = iMinHeight;
 	tsInput.addtok(iWidth);
-	const auto iHeight = queryIntAttribute(xCtrl, "height");
 	tsInput.addtok(iHeight);
 	tsInput.addtok(queryAttribute(xCtrl, "styles"));
 
@@ -3405,17 +3501,17 @@ bool DcxControl::xmlAddControl(const TString& tsParentPath, const TString& tsCur
 			TString tsFlags("i"); // id included
 			if (xCtrl->Attribute("width"))
 			{
-				tsFlags += L'f'; // fixed size
+				tsFlags += L"fh"; // fixed size
 				if (xCtrl->Attribute("height"))
-					tsFlags += L'w'; // both
-				else
-					tsFlags += L'h'; // horizontal
-
+					tsFlags += L'v'; // both
 			}
 			else if (xCtrl->Attribute("height"))
 				tsFlags += L"fv"; // fixed vertical
 			else
 				tsFlags += L'l'; // fill
+
+			if ((iMinWidth > 0) || (iMinHeight > 0))
+				tsFlags += L'M'; // Min
 
 			{
 				_ts_sprintf(tsInput, L"% % -l cell % \t +% % % % %", pd->getName(), this->getUserID(), tsParentPath, tsFlags, tsID, iWeight, iWidth, iHeight);
@@ -3470,7 +3566,7 @@ void DcxControl::xmlSetStyle(const TiXmlElement* xStyle)
 			// split font parts
 			// fontstyle charset fontsize fontname
 			auto fontsize = queryAttribute(xStyle, "fontsize", "8");
-			auto charset = queryAttribute(xStyle, "chatset", "ansi");
+			auto charset = queryAttribute(xStyle, "chatset", "default");
 			auto fontstyle = queryAttribute(xStyle, "fontstyle", "d");
 			auto fontname = queryAttribute(xStyle, "fontname");
 
@@ -4012,6 +4108,12 @@ int WINAPI DcxControl::XScrollWindowEx(_In_ HWND hWnd, _In_ int dx, _In_ int dy,
 		}
 		break;
 		}
+	}
+	// handles xtreebar case
+	else if (DcxDock::g_treebar.m_bTakeOver && (mIRCLinker::getTreeview() == hWnd) && DcxDock::treebar_isBkgImage())
+	{
+		InvalidateRect(hWnd, nullptr, FALSE);
+		return SIMPLEREGION;
 	}
 
 	return ScrollWindowExUx(hWnd, dx, dy, prcScroll, prcClip, hrgnUpdate, prcUpdate, flags);

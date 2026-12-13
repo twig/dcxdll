@@ -316,17 +316,19 @@ void DcxBox::toXml(TiXmlElement* const xml) const
 		if (!pthis)
 			return;
 
-		const Dcx::dcxWindowRect rc(hChild, m_Hwnd);
-
 		if (auto xctrl = pthis->toXml(); xctrl)
 		{
 			xctrl->SetAttribute("weight", 1);
+
+			if (const Dcx::dcxWindowRect rc(hChild, m_Hwnd); rc)
+			{
 			xctrl->SetAttribute("x", rc.left);
 			xctrl->SetAttribute("y", rc.top);
 			if (!xctrl->Attribute("height"))
 				xctrl->SetAttribute("height", rc.Height());
 			if (!xctrl->Attribute("width"))
 				xctrl->SetAttribute("width", rc.Width());
+			}
 
 			xml->LinkEndChild(xctrl);
 		}
@@ -343,6 +345,7 @@ TiXmlElement* DcxBox::toXml() const
 
 std::unique_ptr<TiXmlElement> DcxBox::toXml(int blah) const
 {
+	UNREFERENCED_PARAMETER(blah);
 	auto xml = std::make_unique<TiXmlElement>("control");
 	toXml(xml.get());
 	return xml;

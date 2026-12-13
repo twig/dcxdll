@@ -1901,6 +1901,35 @@ void DcxDialog::parseInfoRequest(const TString& input, const refString<TCHAR, MI
 	}
 	break;
 
+	//[N]( [Nn]...)
+	case L"clacells"_hash:
+	{
+		if (!m_pLayoutManager)
+			throw DcxExceptions::dcxInvalidPath();
+
+		auto tsPath(input.getlasttoks());
+		TString tsRes;
+
+		if (tsPath == L"root")
+		{
+			if (auto pRoot = m_pLayoutManager->getRoot(); pRoot)
+				tsRes.addtok(pRoot->getChildCount());
+			else
+				tsRes = L"0";
+		}
+		else {
+			if (auto xctrl = m_pLayoutManager->getCell(tsPath); xctrl)
+			{
+				tsRes.addtok(xctrl->getChildCount());
+			}
+			else
+				tsRes = L"0";
+		}
+
+		szReturnValue = tsRes;
+	}
+	break;
+
 	// invalid info request
 	default:
 		throw Dcx::dcxException("Invalid property or parameters");
@@ -4154,11 +4183,15 @@ void DcxDialog::xmlParseElements(const TString& tsPath, const TiXmlElement* xPar
 		case "pane"_hash:
 		{
 			// its a pane
+			//TString tsTok;
+			//tsTok.addtok(iCLA);
+			//tsCurrentPath.puttok(tsTok, tsCurrentPath.numtok());
+			//xmlAddPane(tsPath, tsCurrentPath, xElement, xTemplate);
+
 			TString tsTok;
 			tsTok.addtok(iCLA);
-			tsCurrentPath.puttok(tsTok, tsCurrentPath.numtok());
 
-			xmlAddPane(tsPath, tsCurrentPath, xElement, xTemplate);
+			xmlAddPane(tsPath, tsTok, xElement, xTemplate);
 
 			++iCLA;
 		}
@@ -4166,6 +4199,8 @@ void DcxDialog::xmlParseElements(const TString& tsPath, const TiXmlElement* xPar
 		case "control"_hash:
 		{
 			xmlAddControl(tsPath, tsCurrentPath, xParent, xElement);
+
+			++iCLA;
 		}
 		break;
 		case "calltemplate"_hash:
@@ -4187,16 +4222,39 @@ void DcxDialog::xmlAddPane(const TString& tsParentPath, const TString& tsCurrent
 	// cascade margin weight
 	auto szCascade = queryAttribute(xElement, "cascade");
 	auto szMargin = queryAttribute(xElement, "margin", "0 0 0 0");
-	const auto iWidth = queryIntAttribute(xElement, "width");
-	const auto iHeight = queryIntAttribute(xElement, "height");
+	auto iWidth = queryIntAttribute(xElement, "width");
+	auto iHeight = queryIntAttribute(xElement, "height");
 	const auto iWeight = queryIntAttribute(xElement, "weight", 1);
+	const auto iMinWidth = queryIntAttribute(xElement, "minwidth");
+	const auto iMinHeight = queryIntAttribute(xElement, "minheight");
+	if (iMinWidth > 0)
+		iWidth = iMinWidth;
+	if (iMinHeight > 0)
+		iHeight = iMinHeight;
+
+	TString tsFlags(L"+p");
+	tsFlags += szCascade;
+	if ((iMinWidth > 0) || (iMinHeight > 0))
+		tsFlags += L'M'; // Min
 
 	// xdialog -l dname root $chr(9) +p id weight w h
 	// name switch options
-	this->parseCommandRequestEX(L"%s -l cell %s \t +p%S 0 %d %d %d", this->getName().to_chr(), tsParentPath.to_chr(), szCascade, iWeight, iWidth, iHeight);
-	this->parseCommandRequestEX(L"%s -l space %s \t + %S", this->getName().to_chr(), tsCurrentPath.to_chr(), szMargin);
+	this->parseCommandRequestEX(L"%s -l cell %s \t %s 0 %d %d %d", this->getName().to_chr(), tsParentPath.to_chr(), tsFlags.to_chr(), iWeight, iWidth, iHeight);
 
+	//this->parseCommandRequestEX(L"%s -l space %s \t + %S", this->getName().to_chr(), tsCurrentPath.to_chr(), szMargin);
+	//xmlParseElements(tsCurrentPath, xElement, xTemplate);
+
+	if (tsParentPath == L"root")
+	{
+	this->parseCommandRequestEX(L"%s -l space %s \t + %S", this->getName().to_chr(), tsCurrentPath.to_chr(), szMargin);
 	xmlParseElements(tsCurrentPath, xElement, xTemplate);
+}
+	else {
+		auto tsPath(tsParentPath);
+		tsPath.addtok(tsCurrentPath);
+		this->parseCommandRequestEX(L"%s -l space %s \t + %S", this->getName().to_chr(), tsPath.to_chr(), szMargin);
+		xmlParseElements(tsPath, xElement, xTemplate);
+	}
 }
 
 bool DcxDialog::xmlAddControl(const TString& tsParentPath, const TString& tsCurrentPath, const TiXmlElement* xParent, const TiXmlElement* xCtrl)
@@ -4280,9 +4338,15 @@ bool DcxDialog::xmlAddControl(const TString& tsParentPath, const TString& tsCurr
 	tsInput.addtok(queryAttribute(xCtrl, "type", "missing"));	// use "missing" as placeholder to show up in errors
 	tsInput.addtok(queryAttribute(xCtrl, "x", "0"));
 	tsInput.addtok(queryAttribute(xCtrl, "y", "0"));
-	const auto iWidth = queryIntAttribute(xCtrl, "width");
+	auto iWidth = queryIntAttribute(xCtrl, "width");
+	auto iHeight = queryIntAttribute(xCtrl, "height");
+	const auto iMinWidth = queryIntAttribute(xCtrl, "minwidth");
+	const auto iMinHeight = queryIntAttribute(xCtrl, "minheight");
+	if (iMinWidth > 0)
+		iWidth = iMinWidth;
+	if (iMinHeight > 0)
+		iHeight = iMinHeight;
 	tsInput.addtok(iWidth);
-	const auto iHeight = queryIntAttribute(xCtrl, "height");
 	tsInput.addtok(iHeight);
 	tsInput.addtok(queryAttribute(xCtrl, "styles"));	// can be missing or empty...
 
@@ -4300,17 +4364,17 @@ bool DcxDialog::xmlAddControl(const TString& tsParentPath, const TString& tsCurr
 			TString tsFlags("i"); // id included
 			if (xCtrl->Attribute("width"))
 			{
-				tsFlags += L'f'; // fixed size
+				tsFlags += L"fh"; // fixed size
 				if (xCtrl->Attribute("height"))
-					tsFlags += L'w'; // both
-				else
-					tsFlags += L'h'; // horizontal
-
+					tsFlags += L'v'; // both
 			}
 			else if (xCtrl->Attribute("height"))
 				tsFlags += L"fv"; // fixed vertical
 			else
 				tsFlags += L'l'; // fill
+
+			if ((iMinWidth > 0) || (iMinHeight > 0))
+				tsFlags += L'M'; // Min
 
 			this->parseCommandRequestEX(L"%s -l cell %s \t +%s %s %d %d %d", this->getName().to_chr(), tsParentPath.to_chr(), tsFlags.to_chr(), tsID.to_chr(), iWeight, iWidth, iHeight);
 			return true;

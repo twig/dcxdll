@@ -3165,7 +3165,7 @@ BOOL dcxGetWindowRect(const HWND hWnd, const LPRECT lpRect) noexcept
 			hRes = DcxDWMModule::dcxDwmGetWindowAttribute(hWnd, DWMWA_EXTENDED_FRAME_BOUNDS, lpRect, sizeof(RECT));
 		if (hRes == S_OK)
 			return TRUE;
-			DCX_DEBUG(Dcx::error, L"DcxDWMModule::dcxDwmGetWindowAttribute()", std::format(L"Failed to get DWM RECT: {}", dcxFormatErrorMessage(hRes)).c_str());
+			Dcx::error(L"DcxDWMModule::dcxDwmGetWindowAttribute()", std::format(L"Failed to get DWM RECT: {}", dcxFormatErrorMessage(hRes)).c_str());
 }
 		else
 			Dcx::error(L"DcxDWMModule::dcxDwmGetWindowAttribute()", std::format(L"DWM Composition Disabled: {}", dcxFormatErrorMessage(hRes)).c_str());
@@ -3320,6 +3320,37 @@ float queryFloatAttribute(const TiXmlElement* element, const char* attribute, co
 			return gsl::narrow_cast<float>(integer);
 
 	return defaultValue;
+}
+
+ULONG queryULONGAttribute(const TiXmlElement* element, const char* attribute, ULONG defaultValue) noexcept
+{
+	if (!element || !attribute)
+		return defaultValue;
+
+	if (const auto t = element->Attribute(attribute); t)
+	{
+		char* ptr{};
+
+		//allows hex & decimal, hex numbers must start 0x or 0X or # for web style
+		if (_ts_strnicmp(t, "0x", 2) == 0)	// base 16 hex number 0x00000000 - 0xFFFFFFFF
+			return _ts_strtoul(t, &ptr, 16);
+		if (t[0] == '#')	// base 16 hex number #00000000 - #FFFFFFFF
+			return _ts_strtoul(&t[1], &ptr, 16);
+
+		// decimal number
+		return _ts_strtoul(t, &ptr, 10);
+	}
+	return defaultValue;
+}
+
+void setULONGAttribute(TiXmlElement* element, const char* attribute, ULONG Value)
+{
+	if (!element || !attribute)
+		return;
+
+	char szBuf[16]{};
+	_ts_snprintf(&szBuf[0], std::size(szBuf), "%lu", Value);
+	element->SetAttribute(attribute, &szBuf[0]);
 }
 
 /*

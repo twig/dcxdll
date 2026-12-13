@@ -458,10 +458,12 @@ public:
 		return m_iRefCount;
 	};
 
+	LayoutManager* getLayoutManager() const noexcept { return m_pLayoutManager.get(); }
+
 	void updateParentCtrl() noexcept; //!< updates controls host control pointers, MUST be called before these pointers are used.
 	void DrawParentsBackground(const HDC hdc, const RECT* const rcBounds = nullptr, const HWND dHwnd = nullptr);
 	[[nodiscard("Memory Leak")]] LPALPHAINFO SetupAlphaBlend(HDC* hdc, const bool DoubleBuffer = false);
-	void FinishAlphaBlend(LPALPHAINFO ai) noexcept;
+	void FinishAlphaBlend(LPALPHAINFO ai) const noexcept;
 
 	/// <summary>
 	/// Moves keyboard focus to the next control.
