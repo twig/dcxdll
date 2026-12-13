@@ -52,10 +52,16 @@ TiXmlElement * LayoutCellFixed::toXml(void)
 
 	if (base)
 	{
+		auto& sz = getMinSize();
+
 		if (dcx_testflag(this->m_nType, FixedType::HEIGHT))
 			base->SetAttribute("height", this->m_rcWindow.bottom - this->m_rcWindow.top);
+		else if (sz.cy > 0)
+			base->SetAttribute("minheight", sz.cy);
 		if (dcx_testflag(this->m_nType, FixedType::WIDTH))
 			base->SetAttribute("width", this->m_rcWindow.right - this->m_rcWindow.left);
+		else if (sz.cx > 0)
+			base->SetAttribute("minwidth", sz.cx);
 	}
 	return base;
 }
@@ -68,10 +74,17 @@ void LayoutCellFixed::toXml(TiXmlElement *const xml)
 	if (this->m_BaseControl)
 		this->m_BaseControl->toXml(xml);
 
+	auto& sz = getMinSize();
+
 	if (dcx_testflag(this->m_nType, FixedType::HEIGHT))
 		xml->SetAttribute("height", this->m_rcWindow.bottom - this->m_rcWindow.top);
+	else if (sz.cy > 0)
+		xml->SetAttribute("minheight", sz.cy);
+
 	if (dcx_testflag(this->m_nType, FixedType::WIDTH))
 		xml->SetAttribute("width", this->m_rcWindow.right - this->m_rcWindow.left);
+	else if (sz.cx > 0)
+		xml->SetAttribute("minwidth", sz.cx);
 }
 
 HDWP LayoutCellFixed::ExecuteLayout(const HDWP hdwp) noexcept

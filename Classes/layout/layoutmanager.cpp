@@ -108,6 +108,71 @@ LayoutCell* LayoutManager::getCell(const TString& path) const
 	return parsePath(path, m_pRoot.get(), 1);
 }
 
+LayoutCell* LayoutManager::getCell(const LayoutCell* pRoot, const DcxControl* pCtrl) const noexcept
+{
+	if (!pCtrl || !pRoot)
+		return nullptr;
+
+	if (pRoot->empty())
+		return nullptr;
+
+	for (auto pCell = pRoot->getFirstChild(); pCell; pCell = pCell->getNextSibling())
+	{
+		if (pCell->getBaseCtrl() == pCtrl)
+			return pCell;
+		if (auto pTmp = getCell(pCell, pCtrl); pTmp)
+			return pTmp;
+	}
+	return nullptr;
+}
+
+LayoutCell* LayoutManager::getCell(const DcxControl* pCtrl) const noexcept
+{
+	return getCell(m_pRoot.get(), pCtrl);
+}
+
+TString LayoutManager::getCellPath(const LayoutCell* pRoot, const DcxControl* pCtrl) const
+{
+	TString tsPath;
+	if (!pCtrl || !pRoot)
+		return tsPath;
+
+	int iCellCnt{};
+
+	for (auto pCell = pRoot->getFirstChild(); pCell; pCell = pCell->getNextSibling())
+	{
+		++iCellCnt;
+
+		auto pTmp = pCell->getBaseCtrl();
+		if (pTmp == pCtrl)
+		{
+			tsPath.addtok(iCellCnt);
+			break;
+		}
+		if (auto tsTmp = getCellPath(pCell, pCtrl); !tsTmp.empty())
+		{
+			tsPath.addtok(iCellCnt);
+			tsPath.addtok(tsTmp);
+			break;
+		}
+	}
+	return tsPath;
+}
+
+TString LayoutManager::getCellPath(const DcxControl* pCtrl) const
+{
+	TString tsPath;
+	if (!pCtrl || !m_pRoot)
+		return tsPath;
+
+	return getCellPath(m_pRoot.get(), pCtrl);
+}
+
+TString LayoutManager::getCellPath(const LayoutCell* pCell) const
+{
+	return TString();
+}
+
 LayoutCell* LayoutManager::parsePath(const TString& path, const LayoutCell* const hParent, const UINT depth)
 {
 	if (!hParent)
@@ -143,7 +208,7 @@ LayoutCell* LayoutManager::parsePath(const TString& path, const LayoutCell* cons
 	return nullptr;
 }
 
-void LayoutManager::AddCell(const TString& input, const UINT iOffset, const DcxDialog * dialog)
+void LayoutManager::AddCell(const TString& input, const UINT iOffset, const DcxDialog* dialog)
 {
 	const auto tsInput(input.getfirsttok(1, TSTABCHAR));
 	const auto p2(input.getnexttok(TSTABCHAR).trim());
@@ -188,7 +253,7 @@ void LayoutManager::AddCell(const TString& input, const UINT iOffset, const DcxD
 			if (dcx_testflag(iflags, CLATypes::LAYOUTID))
 			{
 				if (!cHwnd || !IsWindow(cHwnd))
-					throw Dcx::dcxException("Cell Fill -> Invalid ID");
+					throw Dcx::dcxException("Cell Fill -> Invalid ID: %", ID);
 
 				p_Cell = std::make_unique<LayoutCellFill>(cHwnd);
 			}
@@ -216,7 +281,7 @@ void LayoutManager::AddCell(const TString& input, const UINT iOffset, const DcxD
 				if (dcx_testflag(iflags, CLATypes::LAYOUTID))
 				{
 					if (!cHwnd || !IsWindow(cHwnd))
-						throw Dcx::dcxException("Cell Fixed -> Invalid ID");
+						throw Dcx::dcxException("Cell Fixed -> Invalid ID: %", ID);
 
 					p_Cell = std::make_unique<LayoutCellFixed>(cHwnd, rc, type);
 				}
@@ -229,7 +294,7 @@ void LayoutManager::AddCell(const TString& input, const UINT iOffset, const DcxD
 				if (dcx_testflag(iflags, CLATypes::LAYOUTID))
 				{
 					if (!cHwnd || !IsWindow(cHwnd))
-						throw Dcx::dcxException("Cell Fixed -> Invalid ID");
+						throw Dcx::dcxException("Cell Fixed -> Invalid ID: %", ID);
 
 					p_Cell = std::make_unique<LayoutCellFixed>(cHwnd, type);
 				}
@@ -267,7 +332,7 @@ void LayoutManager::AddCell(const TString& input, const UINT iOffset, const DcxD
 				throw DcxExceptions::dcxInvalidPath();
 
 			if (p_GetCell->getType() != LayoutCell::CellType::PANE)
-				throw Dcx::dcxException("Invalid parent Cell");
+				throw Dcx::dcxException("Invalid parent Cell: %", path);
 
 			const auto p_PaneCell = reinterpret_cast<LayoutCellPane*>(p_GetCell);
 			p_PaneCell->addChild(p_Cell.release(), WGT);
@@ -284,7 +349,8 @@ void LayoutManager::AddCell(const TString& input, const UINT iOffset, const DcxD
 			p_GetCell = getCell(path);
 
 		if (!p_GetCell)
-			throw DcxExceptions::dcxInvalidPath();
+			//throw DcxExceptions::dcxInvalidPath();
+			throw Dcx::dcxException("Invalid Path: %", path);
 
 		const auto _left = tsID.to_<int>();
 		const RECT rc{ _left, gsl::narrow_cast<int>(WGT), W, H };

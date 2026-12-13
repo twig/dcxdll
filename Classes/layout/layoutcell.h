@@ -225,6 +225,8 @@ public:
 	/// <returns></returns>
 	const bool		empty(void) const noexcept { return (m_iCount == 0); }
 
+	const size_t& getChildCount() const noexcept { return m_iCount; }
+
 	/// <summary>
 	/// Get this cells minimum size.
 	/// </summary>

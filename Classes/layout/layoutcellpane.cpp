@@ -154,6 +154,12 @@ void LayoutCellPane::toXml(TiXmlElement* const xml)
 	else if (this->m_nType == LayoutCellPane::PaneType::VERT)
 		xml->SetAttribute("cascade", "v");
 
+	auto& sz = getMinSize();
+	if (sz.cx > 0)
+		xml->SetAttribute("minwidth", sz.cx);
+	if (sz.cy > 0)
+		xml->SetAttribute("minheight", sz.cy);
+
 	if (m_rcBorders.top != 0 || m_rcBorders.bottom != 0 || m_rcBorders.left != 0 || m_rcBorders.right != 0)
 	{
 		TString margin;

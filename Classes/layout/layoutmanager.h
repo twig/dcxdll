@@ -36,19 +36,19 @@ public:
 	/// Constructor to handle the CLA for a specified window.
 	/// </summary>
 	/// <param name="mHwnd"></param>
-	explicit LayoutManager( HWND mHwnd ) noexcept;
+	explicit LayoutManager(HWND mHwnd) noexcept;
 
-	LayoutManager(const LayoutManager &) = delete;
-	LayoutManager &operator =(const LayoutManager &) = delete;	// No assignments!
-	LayoutManager(LayoutManager &&) = delete;
-	LayoutManager &operator =(LayoutManager &&) = delete;
+	LayoutManager(const LayoutManager&) = delete;
+	LayoutManager& operator =(const LayoutManager&) = delete;	// No assignments!
+	LayoutManager(LayoutManager&&) = delete;
+	LayoutManager& operator =(LayoutManager&&) = delete;
 
 	/// <summary>
 	/// Update the CLA
 	/// </summary>
 	/// <param name="rc"></param>
 	/// <returns></returns>
-	const bool updateLayout(RECT & rc, bool bForce = false);
+	const bool updateLayout(RECT& rc, bool bForce = false);
 
 	/// <summary>
 	/// Set the root cell.
@@ -60,14 +60,24 @@ public:
 	/// Get the root cell.
 	/// </summary>
 	/// <returns></returns>
-	LayoutCell * getRoot() const noexcept { return m_pRoot.get(); }
+	LayoutCell* getRoot() const noexcept { return m_pRoot.get(); }
 
 	/// <summary>
 	/// Get a cell based on a supplied path.
 	/// </summary>
 	/// <param name="path"></param>
 	/// <returns>The LayoutCell requested or nullptr</returns>
-	LayoutCell * getCell( const TString & path ) const;
+	LayoutCell* getCell(const TString& path) const;
+
+	LayoutCell* getCell(const LayoutCell* pRoot, const DcxControl* pCtrl) const noexcept;
+
+	LayoutCell* getCell(const DcxControl* pCtrl) const noexcept;
+
+	TString getCellPath(const LayoutCell* pRoot, const DcxControl* pCtrl) const;
+
+	TString getCellPath(const DcxControl* pCtrl) const;
+
+	TString getCellPath(const LayoutCell* pCell) const;
 
 	/// <summary>
 	/// Add a LayoutCell.
@@ -75,7 +85,7 @@ public:
 	/// <param name="input"></param>
 	/// <param name="iOffset"></param>
 	/// <param name="dialog"></param>
-	void AddCell(const TString &input, const UINT iOffset = 3, const DcxDialog * dialog = nullptr);
+	void AddCell(const TString& input, const UINT iOffset = 3, const DcxDialog* dialog = nullptr);
 
 	bool AllowStep(const RECT& rc) const noexcept;
 
@@ -84,7 +94,7 @@ public:
 	/// </summary>
 	/// <param name=""></param>
 	/// <returns></returns>
-	inline constexpr const size_t &size(void) const noexcept { return m_iCount; }
+	inline constexpr const size_t& size(void) const noexcept { return m_iCount; }
 
 	/// <summary>
 	/// Is the root cell set?
@@ -94,20 +104,20 @@ public:
 	inline bool empty(void) const noexcept { return (m_pRoot == nullptr); }
 
 	/// <summary>
- 	/// Get a cell based on a supplied path.
+	/// Get a cell based on a supplied path.
 	/// </summary>
 	/// <param name="path"></param>
 	/// <param name="hParent"></param>
 	/// <param name="depth"></param>
 	/// <returns></returns>
-	static LayoutCell * parsePath(const TString & path, const LayoutCell *const hParent, const UINT depth);
+	static LayoutCell* parsePath(const TString& path, const LayoutCell* const hParent, const UINT depth);
 
 	/// <summary>
 	/// Convert a flags string into CLATypes
 	/// </summary>
 	/// <param name="flags"></param>
 	/// <returns></returns>
-	static const CLATypes parseLayoutFlags(const TString & flags) noexcept;
+	static const CLATypes parseLayoutFlags(const TString& flags) noexcept;
 
 	// this is here for reference only
 	//typedef class std::vector<LayoutCell *>::iterator iterator;

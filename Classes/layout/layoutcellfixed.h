@@ -57,6 +57,8 @@ public:
 
 	const CellType getType() const noexcept final;
 
+	const FixedType& getFixedType() const noexcept { return m_nType; }
+
 protected:
 
 	FixedType m_nType; //!< Fixed Cell Type

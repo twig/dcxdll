@@ -56,6 +56,12 @@ void LayoutCellFill::toXml(TiXmlElement* const xml)
 	if (this->m_BaseControl)
 		this->m_BaseControl->toXml(xml);
 
+	auto& sz = getMinSize();
+	if (sz.cx > 0)
+		xml->SetAttribute("minwidth", sz.cx);
+	if (sz.cy > 0)
+		xml->SetAttribute("minheight", sz.cy);
+
 	if (m_rcBorders.top != 0 || m_rcBorders.bottom != 0 || m_rcBorders.left != 0 || m_rcBorders.right != 0)
 	{
 		TString margin;
@@ -76,22 +82,29 @@ TiXmlElement* LayoutCellFill::toXml(void)
 {
 	if (this->m_BaseControl)
 	{
-		const auto xml = this->m_BaseControl->toXml();
-
-		if (xml && (m_rcBorders.top != 0 || m_rcBorders.bottom != 0 || m_rcBorders.left != 0 || m_rcBorders.right != 0))
+		if (const auto xml = this->m_BaseControl->toXml(); xml)
 		{
-			TString margin;
+			auto& sz = getMinSize();
+			if (sz.cx > 0)
+				xml->SetAttribute("minwidth", sz.cx);
+			if (sz.cy > 0)
+				xml->SetAttribute("minheight", sz.cy);
 
-			//margin.tsprintf(TEXT("%d %d %d %d"), m_rcBorders.left, m_rcBorders.top, m_rcBorders.right, m_rcBorders.bottom);
-			//_ts_snprintf(margin, TEXT("%d %d %d %d"), m_rcBorders.left, m_rcBorders.top, m_rcBorders.right, m_rcBorders.bottom);
-			margin.addtok(m_rcBorders.left);
-			margin.addtok(m_rcBorders.top);
-			margin.addtok(m_rcBorders.right);
-			margin.addtok(m_rcBorders.bottom);
+			if (m_rcBorders.top != 0 || m_rcBorders.bottom != 0 || m_rcBorders.left != 0 || m_rcBorders.right != 0)
+			{
+				TString margin;
 
-			xml->SetAttribute("margin", margin.c_str());
+				//margin.tsprintf(TEXT("%d %d %d %d"), m_rcBorders.left, m_rcBorders.top, m_rcBorders.right, m_rcBorders.bottom);
+				//_ts_snprintf(margin, TEXT("%d %d %d %d"), m_rcBorders.left, m_rcBorders.top, m_rcBorders.right, m_rcBorders.bottom);
+				margin.addtok(m_rcBorders.left);
+				margin.addtok(m_rcBorders.top);
+				margin.addtok(m_rcBorders.right);
+				margin.addtok(m_rcBorders.bottom);
+
+				xml->SetAttribute("margin", margin.c_str());
+			}
+			return xml;
 		}
-		return xml;
 	}
 	return nullptr;
 }
