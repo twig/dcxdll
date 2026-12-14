@@ -1743,7 +1743,7 @@ void DcxListView::parseCommandRequest(const TString& input)
 		//	}
 		//}
 
-		Dcx::CallOnRange(tsItems, nItemCnt, 1, [this, nDestItem, bPreseveState](int nItem) {
+		Dcx::CallOnRange(tsItems, nItemCnt, 1, [this, nDestItem, bPreseveState](int nItem) noexcept {
 			MoveItem(nItem, nDestItem, bPreseveState);
 			});
 	}
@@ -2300,7 +2300,7 @@ void DcxListView::parseCommandRequest(const TString& input)
 				if (xflag['s'])	// change header style
 					setHeaderStyle(h, nCol, info);
 				else if (xflag['t'])	// change header text
-					Dcx::dcxHeader_SetItemText(h, nCol, info.to_chr(), info.len());
+					Dcx::dcxHeader_SetItemText(h, nCol, info.to_chr(), gsl::narrow_cast<int>(info.len()));
 				});
 		}
 	}
@@ -5800,12 +5800,6 @@ void DcxListView::DrawClientArea(HDC hdc)
 
 void DcxListView::DrawClientArea()
 {
-	//if (HDC hdc = GetDC(m_Hwnd); hdc)
-	//{
-	//	Auto(ReleaseDC(m_Hwnd, hdc));
-	//	DrawClientArea(hdc);
-	//}
-
 	DrawClientArea(wil::GetDC(m_Hwnd).get());
 }
 
