@@ -567,6 +567,22 @@ function get_xdialog_xdialog(&$XDIALOG) {
 			'__desc' => "This command lets you kill (not trigger a close like /dialog -x) the dialog.",
 			'__notes' => "You will have to use this command to close a dialog if you return [r]noclose[/r] in the [e]close[/e] event. mIRC's /dialog -x will be ineffective to close the dialog.",
 		),
+		"X" => array(
+            '__desc' => "This command lets you save and load the dialog in its current state to an xml file.",
+            '__cmd' => "[+FLAGS] [NAME] [FILENAME]",
+            '__eg' => "+s bigdialog \$mircdirDialogs.xml",
+            '__params' => array(
+                '+FLAG' => array(
+                    '__desc' => "Command flags. (one or other must be supplied)",
+                    '__values' => array(
+                        's' => "Save the dialog.",
+                        'l' => "Load the dialog.",
+                    ),
+                ),
+				'NAME' => 'The name to use when saving/loading the dialog.',
+				'FILENAME' => 'The filename to use when saving/loading the dialog.',
+            ),
+		),
         "z" => array(
             '__desc' => "This command lets you manage controls on the dialog in a tab-like manner. The internal list works in a very similar fashion to icon lists in controls such as the toolbar.",
             '__cmd' => "[+FLAG] [N]",
@@ -662,6 +678,47 @@ function get_xdialogprops_xdialog(&$XDIALOGPROPS) {
 			'__desc' => "This property returns the font used for text in the dialog.",
 			'__notes' => 'The return value is in the format [v]+flags[/v] [v]charset[/v] [v]size[/v] [v]fontname[/v], where [v]+flags[/v] is specfied in <a class="xdid" href="xdid.htm#xdid.f">/xdid -f</a>',
 		),
+		'alias' => 'Returns the callback alias associated with the dialog.',
+        'dbutopixels' => array(
+            '__desc' => "This property converts the supplied dbu units to pixels.",
+            '__cmd' => "X Y W H",
+            '__eg' => "5 5 40 30",
+            '__notes' => 'Uses the windows MapDialogRect() function.',
+        ),
+		'styles' => 'Returns the dialogs current styles.',
+		'state' => 'Returns the dialogs current state (i = Iconized, m = Maximized, n = Normal).',
+		'icon' => 'Returns the dialogs current Titlebar icon. (+FLAGS INDEX FILENAME)',
+		'menu(istooltips)' => 'Return if tooltips are enabled for the dialogs menu.',
+		'menu(isrounded)' => 'Return if the dialogs menu has a rounded selected.',
+		'menu(isroundedmenu)' => 'Return if the dialogs menu has rounded corners.',
+		'menu(alpha)' => 'Return the dialog menus inactive alpha value. (0-255)',
+		'menu(alpha-default)' => 'Return the dialog menus default alpha value. (0-255)',
+		'menu(style)' => 'Return the current style of the dialogs menu.',
+		'menu(exstyle)' => 'Return the current exstyle of the dialogs menu.',
+		'menu(colours)' => 'Return the current colours of the dialogs menu.',
+        'menu(colour)' => array(
+            '__desc' => "Return the current value of the specified colour.",
+            '__cmd' => "N",
+            '__eg' => "5",
+            '__notes' => 'Colours are numbered 1 - 20. (see [cmd]/xpopup -p[/cmd] for the list).',
+        ),
+		'menu(marked)' => 'Return the current mark text of the dialogs menu.',
+		'menu(imagefile)' => 'Return the current background image file of the dialogs menu.',
+		'menu(callback)' => 'Return the current callback alias of the dialogs menu.',
+        'clacells' => array(
+            '__desc' => "Return the number of child cells a given cell has.",
+            '__cmd' => "PATH",
+            '__eg' => "5 3 1",
+			'__params' => array(
+				'PATH' => array(
+					'__desc' => "CLA Path.",
+					'__values' => array(
+						'root' => "count cells added to root",
+						'N...' => "normal cla path as used by [cmd]/xdialog -l[/cmd]",
+					),
+				),
+			),
+        ),
 	);
 }
 

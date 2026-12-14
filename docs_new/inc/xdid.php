@@ -327,6 +327,21 @@ function get_xdidprops_xdid(&$XDIDPROPS) {
         'textbgcolor' => 'This property retrieves the text bcakground color.',
         'bgcolor' => 'This property retrieves the background color.',
 		"dpi" => "This property retrieves the controls current dpi setting.",
+        'clacells' => array(
+            '__desc' => "Return the number of child cells a given cell has.",
+            '__cmd' => "PATH",
+            '__eg' => "5 3 1",
+			'__params' => array(
+				'PATH' => array(
+					'__desc' => "CLA Path.",
+					'__values' => array(
+						'root' => "count cells added to root",
+						'N...' => "normal cla path as used by [cmd]/xdid -l[/cmd]",
+					),
+				),
+			),
+        ),
+		"clapath" => "This property retrieves the controls CLA path. (Only has a path if previously added to CLA via [cmd]/xdialog -l[/cmd] or [cmd]/xdid -l[/cmd])",
 	);
 }
 

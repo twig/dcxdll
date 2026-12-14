@@ -756,6 +756,47 @@ DCX's /xdid commands now support multiple control IDs, similarly to mIRC's synta
 <br />
 <table class="xdidprop">
 	<tr><td colspan="2" class="flag" style="color: #A8B2D1; border-color: #A8B2D1;">
+			<a name="xdidprop.clacells"></a>$xdid().clacells	</td></tr>
+	<tr><td colspan="2">Return the number of child cells a given cell has.</td></tr>
+	<tr>
+		<td class="syntax">Syntax:</td>
+		<td><div class="syntax">$xdid(dialog, ID, PATH).clacells</div></td>
+	</tr>
+	<tr>
+		<td class="example">Example:</td>
+		<td><div class="example">$xdid(dcx, 4, 5 3 1).clacells</div></td>
+	</tr>
+	<tr><td colspan="2"><b>Parameters:</b></td></tr>
+	<tr>
+		<td class="param">PATH</td>
+		<td>CLA Path.</td>
+	</tr>
+	<tr>
+		<td class="value">root</td>
+		<td>count cells added to root</td>
+	</tr>
+	<tr>
+		<td class="value">N...</td>
+		<td>normal cla path as used by <a class='value' href='xdid.htm#xdid.l'>/xdid -l</a></td>
+	</tr>
+</table>
+<br />
+<table class="xdidprop">
+	<tr><td colspan="2" class="flag" style="color: #A8B2D1; border-color: #A8B2D1;">
+			<a name="xdidprop.clapath"></a>$xdid().clapath	</td></tr>
+	<tr><td colspan="2">This property retrieves the controls CLA path. (Only has a path if previously added to CLA via <a class='value' href='xdid.htm#xdialog.l'>/xdialog -l</a> or <a class='value' href='xdid.htm#xdid.l'>/xdid -l</a>)</td></tr>
+	<tr>
+		<td class="syntax">Syntax:</td>
+		<td><div class="syntax">$xdid(dialog, ID).clapath</div></td>
+	</tr>
+	<tr>
+		<td class="example">Example:</td>
+		<td><div class="example">$xdid(dcx, 4).clapath</div></td>
+	</tr>
+</table>
+<br />
+<table class="xdidprop">
+	<tr><td colspan="2" class="flag" style="color: #A8B2D1; border-color: #A8B2D1;">
 			<a name="xdidprop.dpi"></a>$xdid().dpi	</td></tr>
 	<tr><td colspan="2">This property retrieves the controls current dpi setting.</td></tr>
 	<tr>
@@ -1402,6 +1443,8 @@ DCX's /xdid commands now support multiple control IDs, similarly to mIRC's synta
 	<a class='header' href="#xdidprop"><div style='background:#A8B2D1;'>$xdid() Properties</div></a>
 		<a class='flag' href="#xdidprop.alpha"><div>alpha</div></a>
 		<a class='flag' href="#xdidprop.bgcolor"><div>bgcolor</div></a>
+		<a class='flag' href="#xdidprop.clacells"><div>clacells</div></a>
+		<a class='flag' href="#xdidprop.clapath"><div>clapath</div></a>
 		<a class='flag' href="#xdidprop.dpi"><div>dpi</div></a>
 		<a class='flag' href="#xdidprop.dpos"><div>dpos</div></a>
 		<a class='flag' href="#xdidprop.enabled"><div>enabled</div></a>
@@ -1437,7 +1480,7 @@ DCX's /xdid commands now support multiple control IDs, similarly to mIRC's synta
 	<tr>
 	    <td><a href="https://github.com/twig/dcxdll/issues">Contact</a></td>
 		<td style="text-align: center;">© 2005-2026</td>
-		<td style="text-align: right;">Last Updated: 30th November, 26</td>
+		<td style="text-align: right;">Last Updated: 14th December, 26</td>
 	</tr>
 </table>
 <div style="text-align: center;">

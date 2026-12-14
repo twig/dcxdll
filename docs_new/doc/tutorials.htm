@@ -637,8 +637,8 @@ alias _dcx_setmenubarstyle {
     xmenubar -p +O 1
     xmenubar -p +f +nhs
     xmenubar -p +F
-    xmenubar -p +e 1
     xmenubar -p +m 1
+    xmenubar -p +e 1
   }
   elseif ($1 == normal) {
     xmenubar -p +S normal
@@ -646,8 +646,8 @@ alias _dcx_setmenubarstyle {
     xmenubar -p +O 0
     xmenubar -p +f +nhs
     xmenubar -p +F
-    xmenubar -p +e 1
     xmenubar -p +m 0
+    xmenubar -p +e 0
   }
   elseif ($1 == custombig) {
     ;var %f = $mircdirtop_bg.jpg
@@ -672,6 +672,7 @@ alias _dcx_setmenubarstyle {
   else {
     xmenubar -p +e 0
     xmenubar -p +O 0
+    xmenubar -p +m 0
     xmenubar -p +f
     xmenubar -p +F
   }
@@ -685,6 +686,15 @@ alias _dcx_randommenustyle {
   _dcx_setmenustyle $1 $gettok(%t,$r(1,$numtok(%t,32)),32)
   xpopup -r $1
   .timermenu 1 3 _dcx_randommenustyle $1
+}
+alias _dcx_menu_yellow {
+  var %clr = $color(54)
+  if ($1) var %clr = $rgb(77,77,77)
+  xmenubar -p +HowWbtTBh $rgb(188,188,188) $rgb(188,188,188) $rgb(188,188,188) $color(88) $rgb(54,54,54) $rgb(54,54,54) 0 %clr $rgb(19,19,19)
+  ;xpopup -l mircbar 6,7,9,19,20 %clr
+  xpopup -l mircbar 19 %clr
+  xpopup -l mircmenubar_switch 19 %clr
+  xpopup -l scriptpopup 19 %clr
 }
 ; $1 = menu name, $2 = style name
 alias _dcx_setmenustyle {
@@ -748,6 +758,7 @@ alias _dcx_setmenustyle {
   if ($1 == mircbar) {
     _dcx_setmenubarstyle $2
     .timer 1 0 _dcx_setmenustyle scriptpopup $2
+    .timer 1 0 _dcx_setmenustyle mircmenubar_switch $2
   }
 }
 ; $1 = menu name, $2 = style name
@@ -1923,7 +1934,7 @@ ON *:SIGNAL:XPopup-_dcx_webbrowser: {
 	<tr>
 	    <td><a href="https://github.com/twig/dcxdll/issues">Contact</a></td>
 		<td style="text-align: center;">© 2005-2026</td>
-		<td style="text-align: right;">Last Updated: 30th November, 26</td>
+		<td style="text-align: right;">Last Updated: 14th December, 26</td>
 	</tr>
 </table>
 <div style="text-align: center;">

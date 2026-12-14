@@ -1433,6 +1433,41 @@
 	</tr>
 </table>
 <br />
+<table class="xdialog">
+	<tr><td colspan="2" class="flag" style="color: #A9729F; border-color: #A9729F;">
+			<a name="xdialog.big.X"></a>/xdialog -X	</td></tr>
+	<tr><td colspan="2">This command lets you save and load the dialog in its current state to an xml file.</td></tr>
+	<tr>
+		<td class="syntax">Syntax:</td>
+		<td><div class="syntax">/xdialog -X [DNAME] [+FLAGS] [NAME] [FILENAME]</div></td>
+	</tr>
+	<tr>
+		<td class="example">Example:</td>
+		<td><div class="example">/xdialog -X dcx +s bigdialog $mircdirDialogs.xml</div></td>
+	</tr>
+	<tr><td colspan="2"><b>Parameters:</b></td></tr>
+	<tr>
+		<td class="param">+FLAG</td>
+		<td>Command flags. (one or other must be supplied)</td>
+	</tr>
+	<tr>
+		<td class="value">s</td>
+		<td>Save the dialog.</td>
+	</tr>
+	<tr>
+		<td class="value">l</td>
+		<td>Load the dialog.</td>
+	</tr>
+	<tr>
+		<td class="param">NAME</td>
+		<td>The name to use when saving/loading the dialog.</td>
+	</tr>
+	<tr>
+		<td class="param">FILENAME</td>
+		<td>The filename to use when saving/loading the dialog.</td>
+	</tr>
+</table>
+<br />
 <table class="description">
 	<tr><td class="heading" style="border-color: #CCACC7; color: #CCACC7;"><a name="xdialogprop"></a>$xdialog() Properties</td></tr>
 	<tr><td>The $xdialog identifier is a given mIRC alias that communicates with the DCX DLL to extract information in DCX dialogs.</td></tr>
@@ -1440,7 +1475,7 @@
 <table class="xdialogprop">
 	<tr><td colspan="2" class="flag" style="color: #CCACC7; border-color: #CCACC7;">
 			<a name="xdialogprop.alias"></a>$xdialog().alias	</td></tr>
-	<tr><td colspan="2">This property returns the callback alias name supplied when the dialog was marked.</td></tr>
+	<tr><td colspan="2">Returns the callback alias associated with the dialog.</td></tr>
 	<tr>
 		<td class="syntax">Syntax:</td>
 		<td><div class="syntax">$xdialog(dialog).alias</div></td>
@@ -1450,6 +1485,47 @@
 		<td><div class="example">$xdialog(dcx).alias</div></td>
 	</tr>
 </table>
+<br />
+<table class="xdialogprop">
+	<tr><td colspan="2" class="flag" style="color: #CCACC7; border-color: #CCACC7;">
+			<a name="xdialogprop.clacells"></a>$xdialog().clacells	</td></tr>
+	<tr><td colspan="2">Return the number of child cells a given cell has.</td></tr>
+	<tr>
+		<td class="syntax">Syntax:</td>
+		<td><div class="syntax">$xdialog(dialog, PATH).clacells</div></td>
+	</tr>
+	<tr>
+		<td class="example">Example:</td>
+		<td><div class="example">$xdialog(dcx, 5 3 1).clacells</div></td>
+	</tr>
+	<tr><td colspan="2"><b>Parameters:</b></td></tr>
+	<tr>
+		<td class="param">PATH</td>
+		<td>CLA Path.</td>
+	</tr>
+	<tr>
+		<td class="value">root</td>
+		<td>count cells added to root</td>
+	</tr>
+	<tr>
+		<td class="value">N...</td>
+		<td>normal cla path as used by <a class='value' href='xdialog.htm#xdialog.l'>/xdialog -l</a></td>
+	</tr>
+</table>
+<br />
+<table class="xdialogprop">
+	<tr><td colspan="2" class="flag" style="color: #CCACC7; border-color: #CCACC7;">
+			<a name="xdialogprop.dbutopixels"></a>$xdialog().dbutopixels	</td></tr>
+	<tr><td colspan="2">This property converts the supplied dbu units to pixels.</td></tr>
+	<tr>
+		<td class="syntax">Syntax:</td>
+		<td><div class="syntax">$xdialog(dialog, X Y W H).dbutopixels</div></td>
+	</tr>
+	<tr>
+		<td class="example">Example:</td>
+		<td><div class="example">$xdialog(dcx, 5 5 40 30).dbutopixels</div></td>
+	</tr>
+<tr><td colspan='2'>&nbsp;</td></tr><tr><td colspan='2'><a class="note">Note.</a> Uses the windows MapDialogRect() function.</td></tr></table>
 <br />
 <table class="xdialogprop">
 	<tr><td colspan="2" class="flag" style="color: #CCACC7; border-color: #CCACC7;">
@@ -1504,6 +1580,20 @@
 	<tr>
 		<td class="example">Example:</td>
 		<td><div class="example">$xdialog(dcx).glasscolor</div></td>
+	</tr>
+</table>
+<br />
+<table class="xdialogprop">
+	<tr><td colspan="2" class="flag" style="color: #CCACC7; border-color: #CCACC7;">
+			<a name="xdialogprop.icon"></a>$xdialog().icon	</td></tr>
+	<tr><td colspan="2">Returns the dialogs current Titlebar icon. (+FLAGS INDEX FILENAME)</td></tr>
+	<tr>
+		<td class="syntax">Syntax:</td>
+		<td><div class="syntax">$xdialog(dialog).icon</div></td>
+	</tr>
+	<tr>
+		<td class="example">Example:</td>
+		<td><div class="example">$xdialog(dcx).icon</div></td>
 	</tr>
 </table>
 <br />
@@ -1643,6 +1733,174 @@
 <br />
 <table class="xdialogprop">
 	<tr><td colspan="2" class="flag" style="color: #CCACC7; border-color: #CCACC7;">
+			<a name="xdialogprop.menu(alpha)"></a>$xdialog().menu(alpha)	</td></tr>
+	<tr><td colspan="2">Return the dialog menus inactive alpha value. (0-255)</td></tr>
+	<tr>
+		<td class="syntax">Syntax:</td>
+		<td><div class="syntax">$xdialog(dialog).menu(alpha)</div></td>
+	</tr>
+	<tr>
+		<td class="example">Example:</td>
+		<td><div class="example">$xdialog(dcx).menu(alpha)</div></td>
+	</tr>
+</table>
+<br />
+<table class="xdialogprop">
+	<tr><td colspan="2" class="flag" style="color: #CCACC7; border-color: #CCACC7;">
+			<a name="xdialogprop.menu(alpha-default)"></a>$xdialog().menu(alpha-default)	</td></tr>
+	<tr><td colspan="2">Return the dialog menus default alpha value. (0-255)</td></tr>
+	<tr>
+		<td class="syntax">Syntax:</td>
+		<td><div class="syntax">$xdialog(dialog).menu(alpha-default)</div></td>
+	</tr>
+	<tr>
+		<td class="example">Example:</td>
+		<td><div class="example">$xdialog(dcx).menu(alpha-default)</div></td>
+	</tr>
+</table>
+<br />
+<table class="xdialogprop">
+	<tr><td colspan="2" class="flag" style="color: #CCACC7; border-color: #CCACC7;">
+			<a name="xdialogprop.menu(callback)"></a>$xdialog().menu(callback)	</td></tr>
+	<tr><td colspan="2">Return the current callback alias of the dialogs menu.</td></tr>
+	<tr>
+		<td class="syntax">Syntax:</td>
+		<td><div class="syntax">$xdialog(dialog).menu(callback)</div></td>
+	</tr>
+	<tr>
+		<td class="example">Example:</td>
+		<td><div class="example">$xdialog(dcx).menu(callback)</div></td>
+	</tr>
+</table>
+<br />
+<table class="xdialogprop">
+	<tr><td colspan="2" class="flag" style="color: #CCACC7; border-color: #CCACC7;">
+			<a name="xdialogprop.menu(colour)"></a>$xdialog().menu(colour)	</td></tr>
+	<tr><td colspan="2">Return the current value of the specified colour.</td></tr>
+	<tr>
+		<td class="syntax">Syntax:</td>
+		<td><div class="syntax">$xdialog(dialog, N).menu(colour)</div></td>
+	</tr>
+	<tr>
+		<td class="example">Example:</td>
+		<td><div class="example">$xdialog(dcx, 5).menu(colour)</div></td>
+	</tr>
+<tr><td colspan='2'>&nbsp;</td></tr><tr><td colspan='2'><a class="note">Note.</a> Colours are numbered 1 - 20. (see <a class='value' href='xdialog.htm#xpopup.p'>/xpopup -p</a> for the list).</td></tr></table>
+<br />
+<table class="xdialogprop">
+	<tr><td colspan="2" class="flag" style="color: #CCACC7; border-color: #CCACC7;">
+			<a name="xdialogprop.menu(colours)"></a>$xdialog().menu(colours)	</td></tr>
+	<tr><td colspan="2">Return the current colours of the dialogs menu.</td></tr>
+	<tr>
+		<td class="syntax">Syntax:</td>
+		<td><div class="syntax">$xdialog(dialog).menu(colours)</div></td>
+	</tr>
+	<tr>
+		<td class="example">Example:</td>
+		<td><div class="example">$xdialog(dcx).menu(colours)</div></td>
+	</tr>
+</table>
+<br />
+<table class="xdialogprop">
+	<tr><td colspan="2" class="flag" style="color: #CCACC7; border-color: #CCACC7;">
+			<a name="xdialogprop.menu(exstyle)"></a>$xdialog().menu(exstyle)	</td></tr>
+	<tr><td colspan="2">Return the current exstyle of the dialogs menu.</td></tr>
+	<tr>
+		<td class="syntax">Syntax:</td>
+		<td><div class="syntax">$xdialog(dialog).menu(exstyle)</div></td>
+	</tr>
+	<tr>
+		<td class="example">Example:</td>
+		<td><div class="example">$xdialog(dcx).menu(exstyle)</div></td>
+	</tr>
+</table>
+<br />
+<table class="xdialogprop">
+	<tr><td colspan="2" class="flag" style="color: #CCACC7; border-color: #CCACC7;">
+			<a name="xdialogprop.menu(imagefile)"></a>$xdialog().menu(imagefile)	</td></tr>
+	<tr><td colspan="2">Return the current background image file of the dialogs menu.</td></tr>
+	<tr>
+		<td class="syntax">Syntax:</td>
+		<td><div class="syntax">$xdialog(dialog).menu(imagefile)</div></td>
+	</tr>
+	<tr>
+		<td class="example">Example:</td>
+		<td><div class="example">$xdialog(dcx).menu(imagefile)</div></td>
+	</tr>
+</table>
+<br />
+<table class="xdialogprop">
+	<tr><td colspan="2" class="flag" style="color: #CCACC7; border-color: #CCACC7;">
+			<a name="xdialogprop.menu(isrounded)"></a>$xdialog().menu(isrounded)	</td></tr>
+	<tr><td colspan="2">Return if the dialogs menu has a rounded selected.</td></tr>
+	<tr>
+		<td class="syntax">Syntax:</td>
+		<td><div class="syntax">$xdialog(dialog).menu(isrounded)</div></td>
+	</tr>
+	<tr>
+		<td class="example">Example:</td>
+		<td><div class="example">$xdialog(dcx).menu(isrounded)</div></td>
+	</tr>
+</table>
+<br />
+<table class="xdialogprop">
+	<tr><td colspan="2" class="flag" style="color: #CCACC7; border-color: #CCACC7;">
+			<a name="xdialogprop.menu(isroundedmenu)"></a>$xdialog().menu(isroundedmenu)	</td></tr>
+	<tr><td colspan="2">Return if the dialogs menu has rounded corners.</td></tr>
+	<tr>
+		<td class="syntax">Syntax:</td>
+		<td><div class="syntax">$xdialog(dialog).menu(isroundedmenu)</div></td>
+	</tr>
+	<tr>
+		<td class="example">Example:</td>
+		<td><div class="example">$xdialog(dcx).menu(isroundedmenu)</div></td>
+	</tr>
+</table>
+<br />
+<table class="xdialogprop">
+	<tr><td colspan="2" class="flag" style="color: #CCACC7; border-color: #CCACC7;">
+			<a name="xdialogprop.menu(istooltips)"></a>$xdialog().menu(istooltips)	</td></tr>
+	<tr><td colspan="2">Return if tooltips are enabled for the dialogs menu.</td></tr>
+	<tr>
+		<td class="syntax">Syntax:</td>
+		<td><div class="syntax">$xdialog(dialog).menu(istooltips)</div></td>
+	</tr>
+	<tr>
+		<td class="example">Example:</td>
+		<td><div class="example">$xdialog(dcx).menu(istooltips)</div></td>
+	</tr>
+</table>
+<br />
+<table class="xdialogprop">
+	<tr><td colspan="2" class="flag" style="color: #CCACC7; border-color: #CCACC7;">
+			<a name="xdialogprop.menu(marked)"></a>$xdialog().menu(marked)	</td></tr>
+	<tr><td colspan="2">Return the current mark text of the dialogs menu.</td></tr>
+	<tr>
+		<td class="syntax">Syntax:</td>
+		<td><div class="syntax">$xdialog(dialog).menu(marked)</div></td>
+	</tr>
+	<tr>
+		<td class="example">Example:</td>
+		<td><div class="example">$xdialog(dcx).menu(marked)</div></td>
+	</tr>
+</table>
+<br />
+<table class="xdialogprop">
+	<tr><td colspan="2" class="flag" style="color: #CCACC7; border-color: #CCACC7;">
+			<a name="xdialogprop.menu(style)"></a>$xdialog().menu(style)	</td></tr>
+	<tr><td colspan="2">Return the current style of the dialogs menu.</td></tr>
+	<tr>
+		<td class="syntax">Syntax:</td>
+		<td><div class="syntax">$xdialog(dialog).menu(style)</div></td>
+	</tr>
+	<tr>
+		<td class="example">Example:</td>
+		<td><div class="example">$xdialog(dcx).menu(style)</div></td>
+	</tr>
+</table>
+<br />
+<table class="xdialogprop">
+	<tr><td colspan="2" class="flag" style="color: #CCACC7; border-color: #CCACC7;">
 			<a name="xdialogprop.mouse"></a>$xdialog().mouse	</td></tr>
 	<tr><td colspan="2">This property retrieves the mouse position from the dialog viewpoint.</td></tr>
 	<tr>
@@ -1708,6 +1966,34 @@
 	<tr>
 		<td class="example">Example:</td>
 		<td><div class="example">$xdialog(dcx).parent</div></td>
+	</tr>
+</table>
+<br />
+<table class="xdialogprop">
+	<tr><td colspan="2" class="flag" style="color: #CCACC7; border-color: #CCACC7;">
+			<a name="xdialogprop.state"></a>$xdialog().state	</td></tr>
+	<tr><td colspan="2">Returns the dialogs current state (i = Iconized, m = Maximized, n = Normal).</td></tr>
+	<tr>
+		<td class="syntax">Syntax:</td>
+		<td><div class="syntax">$xdialog(dialog).state</div></td>
+	</tr>
+	<tr>
+		<td class="example">Example:</td>
+		<td><div class="example">$xdialog(dcx).state</div></td>
+	</tr>
+</table>
+<br />
+<table class="xdialogprop">
+	<tr><td colspan="2" class="flag" style="color: #CCACC7; border-color: #CCACC7;">
+			<a name="xdialogprop.styles"></a>$xdialog().styles	</td></tr>
+	<tr><td colspan="2">Returns the dialogs current styles.</td></tr>
+	<tr>
+		<td class="syntax">Syntax:</td>
+		<td><div class="syntax">$xdialog(dialog).styles</div></td>
+	</tr>
+	<tr>
+		<td class="example">Example:</td>
+		<td><div class="example">$xdialog(dcx).styles</div></td>
 	</tr>
 </table>
 <br />
@@ -3062,24 +3348,42 @@
 		<a class='flag' href="#xdialog.big.S"><div>-S</div></a>
 		<a class='flag' href="#xdialog.big.T"><div>-T</div></a>
 		<a class='flag' href="#xdialog.big.V"><div>-V</div></a>
+		<a class='flag' href="#xdialog.big.X"><div>-X</div></a>
 	</div>
 <div class='rightmenu' style='border:1px solid #CCACC7'>
 	<a class='header' href="#xdialogprop"><div style='background:#CCACC7;'>$xdialog() Properties</div></a>
 		<a class='flag' href="#xdialogprop.alias"><div>alias</div></a>
+		<a class='flag' href="#xdialogprop.clacells"><div>clacells</div></a>
+		<a class='flag' href="#xdialogprop.dbutopixels"><div>dbutopixels</div></a>
 		<a class='flag' href="#xdialogprop.dpi"><div>dpi</div></a>
 		<a class='flag' href="#xdialogprop.focusid"><div>focusid</div></a>
 		<a class='flag' href="#xdialogprop.font"><div>font</div></a>
 		<a class='flag' href="#xdialogprop.glasscolor"><div>glasscolor</div></a>
+		<a class='flag' href="#xdialogprop.icon"><div>icon</div></a>
 		<a class='flag' href="#xdialogprop.id"><div>id</div></a>
 		<a class='flag' href="#xdialogprop.isid"><div>isid</div></a>
 		<a class='flag' href="#xdialogprop.ismarked"><div>ismarked</div></a>
 		<a class='flag' href="#xdialogprop.ismenu"><div>ismenu</div></a>
 		<a class='flag' href="#xdialogprop.key"><div>key</div></a>
+		<a class='flag' href="#xdialogprop.menu(alpha)"><div>menu(alpha)</div></a>
+		<a class='flag' href="#xdialogprop.menu(alpha-default)"><div>menu(alpha-default)</div></a>
+		<a class='flag' href="#xdialogprop.menu(callback)"><div>menu(callback)</div></a>
+		<a class='flag' href="#xdialogprop.menu(colour)"><div>menu(colour)</div></a>
+		<a class='flag' href="#xdialogprop.menu(colours)"><div>menu(colours)</div></a>
+		<a class='flag' href="#xdialogprop.menu(exstyle)"><div>menu(exstyle)</div></a>
+		<a class='flag' href="#xdialogprop.menu(imagefile)"><div>menu(imagefile)</div></a>
+		<a class='flag' href="#xdialogprop.menu(isrounded)"><div>menu(isrounded)</div></a>
+		<a class='flag' href="#xdialogprop.menu(isroundedmenu)"><div>menu(isroundedmenu)</div></a>
+		<a class='flag' href="#xdialogprop.menu(istooltips)"><div>menu(istooltips)</div></a>
+		<a class='flag' href="#xdialogprop.menu(marked)"><div>menu(marked)</div></a>
+		<a class='flag' href="#xdialogprop.menu(style)"><div>menu(style)</div></a>
 		<a class='flag' href="#xdialogprop.mouse"><div>mouse</div></a>
 		<a class='flag' href="#xdialogprop.mouseid"><div>mouseid</div></a>
 		<a class='flag' href="#xdialogprop.namedid"><div>namedid</div></a>
 		<a class='flag' href="#xdialogprop.nextid"><div>nextid</div></a>
 		<a class='flag' href="#xdialogprop.parent"><div>parent</div></a>
+		<a class='flag' href="#xdialogprop.state"><div>state</div></a>
+		<a class='flag' href="#xdialogprop.styles"><div>styles</div></a>
 		<a class='flag' href="#xdialogprop.visible"><div>visible</div></a>
 		<a class='flag' href="#xdialogprop.zlayer"><div>zlayer</div></a>
 		<a class='flag' href="#xdialogprop.zlayercurrent"><div>zlayercurrent</div></a>
@@ -3145,7 +3449,7 @@
 	<tr>
 	    <td><a href="https://github.com/twig/dcxdll/issues">Contact</a></td>
 		<td style="text-align: center;">© 2005-2026</td>
-		<td style="text-align: right;">Last Updated: 30th November, 26</td>
+		<td style="text-align: right;">Last Updated: 14th December, 26</td>
 	</tr>
 </table>
 <div style="text-align: center;">
