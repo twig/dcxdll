@@ -4788,4 +4788,31 @@ namespace Dcx
 		SendMessage(hwnd, RB_SETCOLORSCHEME, 0, reinterpret_cast<LPARAM>(&cs));
 	}
 
+	// IP Address
+	inline bool dcxIpAddressCtrl_SetRange(_In_ HWND hwnd, _In_ int nField, _In_ BYTE iMin, _In_ BYTE iMax) noexcept
+	{
+		return !!SendMessage(hwnd, IPM_SETRANGE, gsl::narrow_cast<WPARAM>(nField), gsl::narrow_cast<LPARAM>(MAKEIPRANGE(iMin, iMax)));
+	}
+	//inline void dcxIpAddressCtrl_GetRange(_In_ HWND hwnd, _In_ int nField, _Out_ BYTE* iMin, _Out_ BYTE* iMax) noexcept
+	//{
+	//}
+	inline void dcxIpAddressCtrl_SetAddress(_In_ HWND hwnd, _In_ DWORD address) noexcept
+	{
+		SendMessage(hwnd, IPM_SETADDRESS, 0, gsl::narrow_cast<LPARAM>(address));
+	}
+	inline int dcxIpAddressCtrl_GetAddress(_In_ HWND hwnd, _Out_ DWORD* address) noexcept
+	{
+		if (!hwnd || !address)
+			return -1;
+		return gsl::narrow_cast<int>(SendMessage(hwnd, IPM_GETADDRESS, 0, reinterpret_cast<LPARAM>(address)));
+	}
+	inline void dcxIpAddressCtrl_ClearAddress(_In_ HWND hwnd) noexcept
+	{
+		SendMessage(hwnd, IPM_CLEARADDRESS, 0, 0);
+	}
+	inline void dcxIpAddressCtrl_SetFocus(_In_ HWND hwnd, _In_ int nField) noexcept
+	{
+		SendMessage(hwnd, IPM_SETFOCUS, gsl::narrow_cast<WPARAM>(nField), 0);
+	}
+
 }

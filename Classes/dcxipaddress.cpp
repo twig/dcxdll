@@ -91,41 +91,18 @@ void DcxIpAddress::toXml(TiXmlElement* const xml) const
 
 	// save ip range allowed
 	// NB: atm we cant get the range from the control.
+	for (int nField{}; nField < 4; ++nField)
 	{
-		TiXmlElement xField("field");
+		if (auto& r = this->getRange(nField); (r.b <= r.e))
+		{
+			TiXmlElement xField("field");
 
-		xField.SetAttribute("num", 0);
-		xField.SetAttribute("min", 0);
-		xField.SetAttribute("max", 255);
+			xField.SetAttribute("num", nField + 1);
+			xField.SetAttribute("min", r.b);
+			xField.SetAttribute("max", r.e);
 
-		xml->InsertEndChild(xField);
-	}
-	{
-		TiXmlElement xField("field");
-
-		xField.SetAttribute("num", 1);
-		xField.SetAttribute("min", 0);
-		xField.SetAttribute("max", 255);
-
-		xml->InsertEndChild(xField);
-	}
-	{
-		TiXmlElement xField("field");
-
-		xField.SetAttribute("num", 2);
-		xField.SetAttribute("min", 0);
-		xField.SetAttribute("max", 255);
-
-		xml->InsertEndChild(xField);
-	}
-	{
-		TiXmlElement xField("field");
-
-		xField.SetAttribute("num", 3);
-		xField.SetAttribute("min", 0);
-		xField.SetAttribute("max", 255);
-
-		xml->InsertEndChild(xField);
+			xml->InsertEndChild(xField);
+		}
 	}
 }
 
@@ -143,29 +120,18 @@ void DcxIpAddress::fromXml(const TiXmlElement* xDcxml, const TiXmlElement* xThis
 
 	__super::fromXml(xDcxml, xThis);
 
-	const TString tsIP(queryAttribute(xThis, "caption"));
-	this->setAddress(tsIP.to_addr());
-
 	for (auto xField = xThis->FirstChildElement("field"); xField; xField = xField->NextSiblingElement("field"))
 	{
-		const auto nField = queryIntAttribute(xThis, "num");
-		const auto nMin = gsl::narrow_cast<BYTE>(queryIntAttribute(xThis, "min"));
-		const auto nMax = gsl::narrow_cast<BYTE>(queryIntAttribute(xThis, "max"));
+		const auto nField = queryIntAttribute(xThis, "num") - 1;
+		const auto nMin = gsl::narrow_cast<BYTE>(queryIntAttribute(xThis, "min") & 0xFF);
+		const auto nMax = gsl::narrow_cast<BYTE>(queryIntAttribute(xThis, "max", 255) & 0xFF);
 		if ((nField >= 0) && (nField < 4))
 			this->setRange(nField, nMin, nMax);
 	}
+
+	const TString tsIP(queryAttribute(xThis, "caption"));
+	this->setAddress(tsIP.to_addr());
 }
-
-/*!
- * \brief blah
- *
- * blah
- */
-
- //void DcxIpAddress::parseControlStyles( const TString &styles, LONG *Styles, LONG *ExStyles, BOOL *bNoTheme)
- //{
- //	this->parseGeneralControlStyles(styles, Styles, ExStyles, bNoTheme);
- //}
 
 dcxWindowStyles DcxIpAddress::parseControlStyles(const TString& tsStyles)
 {
@@ -184,20 +150,31 @@ dcxWindowStyles DcxIpAddress::parseControlStyles(const TString& tsStyles)
 void DcxIpAddress::parseInfoRequest(const TString& input, const refString<TCHAR, MIRC_BUFFER_SIZE_CCH>& szReturnValue) const
 {
 	// [NAME] [ID] [PROP]
-	if (input.gettok(3) == TEXT("ip"))
+	switch (std::hash<TString>{}(input.getfirsttok(3)))
 	{
-		//this->AddressToString(szReturnValue.data(), szReturnValue.size());
+	case L"ip"_hash:
+	{
 		szReturnValue = AddressToString<TString>().to_chr();
 	}
-	else
-		this->parseGlobalInfoRequest(input, szReturnValue);
-}
+	break;
+	// [NAME] [ID] [PROP] [FIELD]
+	case L"range"_hash:
+	{
+		const auto nField = input.getnexttokas<int>() - 1;
+		if ((nField < 0) || (nField > 3))
+			throw DcxExceptions::dcxInvalidArguments();
 
-/*!
- * \brief blah
- *
- * blah
- */
+		const auto& [iMin, iMax] = getRange(nField);
+		if ((iMin == 255) && (iMax == 0))
+			szReturnValue = TEXT("0 255");	// range not set, so supply 0 - 255
+		else
+			_ts_snprintf(szReturnValue, TEXT("%d %d"), iMin, iMax);
+	}
+	break;
+	default:
+		this->parseGlobalInfoRequest(input, szReturnValue);
+	}
+}
 
 void DcxIpAddress::parseCommandRequest(const TString& input)
 {
@@ -260,66 +237,44 @@ void DcxIpAddress::parseCommandRequest(const TString& input)
 		this->parseGlobalCommandRequest(input, flags);
 }
 
-/*!
- * \brief blah
- *
- * blah
- */
-
-LRESULT DcxIpAddress::setRange(const int nField, const BYTE iMin, const BYTE iMax) noexcept
+bool DcxIpAddress::setRange(const int nField, const BYTE iMin, const BYTE iMax) noexcept
 {
-	return SendMessage(m_Hwnd, IPM_SETRANGE, gsl::narrow_cast<WPARAM>(nField), gsl::narrow_cast<LPARAM>(MAKEIPRANGE(iMin, iMax)));
+	if ((nField < 0) || (nField > 3) || (iMin > iMax))
+		return false;
+
+	m_nFieldRanges[nField].b = iMin;
+	m_nFieldRanges[nField].e = iMax;
+	return Dcx::dcxIpAddressCtrl_SetRange(m_Hwnd, nField, iMin, iMax);
 }
 
-/*!
- * \brief blah
- *
- * blah
- */
-
-LRESULT DcxIpAddress::setFocus(const int nField) noexcept
+const Dcx::range_t<BYTE>& DcxIpAddress::getRange(const int nField) const noexcept
 {
-	return SendMessage(m_Hwnd, IPM_SETFOCUS, gsl::narrow_cast<WPARAM>(nField), 0);
+	if ((nField < 0) || (nField > 3))
+		return m_nInvalid;
+
+	return m_nFieldRanges[nField];
 }
 
-/*!
- * \brief blah
- *
- * blah
- */
-
-LRESULT DcxIpAddress::setAddress(const DWORD dwIpAddress) noexcept
+void DcxIpAddress::setFocus(const int nField) noexcept
 {
-	return SendMessage(m_Hwnd, IPM_SETADDRESS, 0U, gsl::narrow_cast<LPARAM>(dwIpAddress));
+	Dcx::dcxIpAddressCtrl_SetFocus(m_Hwnd, nField);
 }
 
-/*!
- * \brief blah
- *
- * blah
- */
-
-LRESULT DcxIpAddress::getAddress(const LPDWORD lpdwIpAddress) const noexcept
+void DcxIpAddress::setAddress(const DWORD dwIpAddress) noexcept
 {
-	return SendMessage(m_Hwnd, IPM_GETADDRESS, 0U, reinterpret_cast<LPARAM>(lpdwIpAddress));
+	Dcx::dcxIpAddressCtrl_SetAddress(m_Hwnd, dwIpAddress);
 }
 
-/*!
- * \brief blah
- *
- * blah
- */
-
-LRESULT DcxIpAddress::clearAddress() noexcept
+int DcxIpAddress::getAddress(const LPDWORD lpdwIpAddress) const noexcept
 {
-	return SendMessage(m_Hwnd, IPM_CLEARADDRESS, 0U, 0);
+	return Dcx::dcxIpAddressCtrl_GetAddress(m_Hwnd, lpdwIpAddress);
 }
 
-/*!
- * \brief blah
- *
- * blah
- */
+void DcxIpAddress::clearAddress() noexcept
+{
+	Dcx::dcxIpAddressCtrl_ClearAddress(m_Hwnd);
+}
+
 LRESULT DcxIpAddress::ParentMessage(UINT uMsg, WPARAM wParam, LPARAM lParam, BOOL& bParsed)
 {
 	switch (uMsg)

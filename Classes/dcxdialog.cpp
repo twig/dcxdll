@@ -1701,7 +1701,7 @@ void DcxDialog::parseInfoRequest(const TString& input, const refString<TCHAR, MI
 	}
 	break;
 
-	// [NAME] [PROP]
+	// [NAME] [PROP] [X] [Y] [W] [H]
 	case L"dbutopixels"_hash:
 	{
 		RECT rc{};
@@ -3877,10 +3877,22 @@ void DcxDialog::toXml(TiXmlElement* const xml, const TString& name) const
 					xctrl->SetAttribute("x", rc.left);
 				if (!xctrl->Attribute("y"))
 					xctrl->SetAttribute("y", rc.top);
+
+				// UpDown controls steal space from their buddy control, this adds it back when saving.
+				int xDiff{};
+				if (const auto cType = pthis->getControlType(); (cType == DcxControlTypes::EDIT) || (cType == DcxControlTypes::TEXT))
+				{
+					if (auto pMarked = pthis->getMarkedUpDown(); pMarked)
+					{
+						const auto rcMark = pMarked->getWindowPosition();
+						xDiff = rcMark.right - rcMark.left;
+					}
+				}
+
 				if (!xctrl->Attribute("height"))
 					xctrl->SetAttribute("height", rc.Height());
 				if (!xctrl->Attribute("width"))
-					xctrl->SetAttribute("width", rc.Width());
+					xctrl->SetAttribute("width", rc.Width() + xDiff);
 
 				xml->LinkEndChild(xctrl);
 			}

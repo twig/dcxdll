@@ -149,14 +149,6 @@ void DcxEdit::toXml(TiXmlElement* const xml) const
 	if (this->m_bLockGutter)
 		xml->SetAttribute("lockgutter", "1");
 
-	//xml->LinkEndChild(new TiXmlText(this->m_tsText.c_str()));	// this wont work when <textoptions> are stored
-
-	// now saves text in a <text></text> element
-	//TiXmlElement xText("text");
-	//TiXmlText xText2(this->m_tsText.c_str());
-	//xText.InsertEndChild(xText2);
-	//xml->InsertEndChild(xText);
-
 	if (auto xText = xml->LinkEndChild(new TiXmlElement("text")); xText)
 		xText->LinkEndChild(new TiXmlText(this->m_tsText.c_str()));
 }
@@ -642,7 +634,7 @@ void DcxEdit::parseCommandRequest(const TString& input)
 		if (this->isStyle(WindowStyle::ES_MultiLine))
 		{
 			const auto tsEndOfLine(Dcx::dcxEdit_GetEndOfLineCharacters(m_Hwnd));
-			const auto vRanges = Dcx::sortRanges(tsLines, m_tsText.numtok(tsEndOfLine.to_chr()) + 1, 0, true);
+			const auto vRanges = Dcx::sortRanges(tsLines, gsl::narrow_cast<int>(m_tsText.numtok(tsEndOfLine.to_chr())) + 1, 0, true);
 			for (const auto& r : vRanges)
 			{
 				//for (auto it = r.rbegin(); it; ++it)
@@ -695,7 +687,7 @@ void DcxEdit::parseCommandRequest(const TString& input)
 
 		const auto pos = this->GetCaretPos();
 
-		const auto vRanges = Dcx::sortRanges(tsChars, m_tsText.len() + 1, true);
+		const auto vRanges = Dcx::sortRanges(tsChars, gsl::narrow_cast<int>(m_tsText.len()) + 1, true);
 		for (const auto& r : vRanges)
 		{
 			//for (auto it = r.rbegin(); it; ++it)
@@ -806,7 +798,7 @@ void DcxEdit::parseCommandRequest(const TString& input)
 		if (this->isStyle(WindowStyle::ES_MultiLine))
 		{
 			const auto tsEndOfLine(Dcx::dcxEdit_GetEndOfLineCharacters(m_Hwnd));
-			Dcx::CallOnRange(tsLines, std::max(m_tsText.numtok(tsEndOfLine.to_chr()), 1U), 0, [this, tsText, tsEndOfLine](int nLine) {
+			Dcx::CallOnRange(tsLines, std::max(gsl::narrow_cast<int>(m_tsText.numtok(tsEndOfLine.to_chr())), 1), 0, [this, tsText, tsEndOfLine](int nLine) {
 				this->m_tsText.puttok(tsText, nLine, tsEndOfLine.to_chr());
 				});
 		}

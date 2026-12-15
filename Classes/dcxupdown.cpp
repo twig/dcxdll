@@ -57,21 +57,9 @@ DcxUpDown::DcxUpDown(const UINT ID, gsl::strict_not_null<DcxDialog* const> p_Dia
 	this->setControlFont(Dcx::dcxGetStockObject<HFONT>(DEFAULT_GUI_FONT), FALSE);
 }
 
-/*!
- * \brief blah
- *
- * blah
- */
-
 DcxUpDown::~DcxUpDown() noexcept
 {
 }
-
-/*!
- * \brief blah
- *
- * blah
- */
 
 dcxWindowStyles DcxUpDown::parseControlStyles(const TString& tsStyles)
 {
@@ -127,7 +115,7 @@ void DcxUpDown::parseInfoRequest(const TString& input, const refString<TCHAR, MI
 {
 	switch (std::hash<TString>{}(input.getfirsttok(3)))
 	{
-		// [NAME] [ID] [PROP]
+	// [NAME] [ID] [PROP]
 	case L"value"_hash:
 	{
 		BOOL bError = FALSE;
@@ -148,12 +136,6 @@ void DcxUpDown::parseInfoRequest(const TString& input, const refString<TCHAR, MI
 	}
 }
 
-/*!
- * \brief blah
- *
- * blah
- */
-
 void DcxUpDown::parseCommandRequest(const TString& input)
 {
 	const XSwitchFlags flags(input.getfirsttok(3));
@@ -170,14 +152,17 @@ void DcxUpDown::parseCommandRequest(const TString& input)
 		const auto tsID(input.getnexttok());
 		const auto ID = getParentDialog()->NameToID(tsID);
 
-		const auto* const p_Control = getParentDialog()->getControlByID(ID);	// tok 4
+		auto* p_Control = getParentDialog()->getControlByID(ID);	// tok 4
 
 		if (!p_Control)
 			throw Dcx::dcxException("Unable to get control");
 
 		// Text notifications
 		if (const auto & cType(p_Control->getControlType()); cType == DcxControlTypes::TEXT || cType == DcxControlTypes::EDIT)
+		{
 			setBuddy(p_Control->getHwnd());
+			p_Control->MarkAsBuddy(this);
+		}
 	}
 	// xdid -r [NAME] [ID] [SWITCH] [MIN] [MAX]
 	else if (flags[TEXT('r')])
@@ -220,12 +205,6 @@ void DcxUpDown::parseCommandRequest(const TString& input)
 		parseGlobalCommandRequest(input, flags);
 }
 
-/*!
- * \brief blah
- *
- * blah
- */
-
 DcxControl* DcxUpDown::getBuddy() const noexcept
 {
 	if (auto hwnd = to_hwnd(SendMessage(m_Hwnd, UDM_GETBUDDY, 0, 0)); hwnd)
@@ -241,12 +220,6 @@ HWND DcxUpDown::setBuddy(const HWND mHwnd) noexcept
 	return to_hwnd(SendMessage(m_Hwnd, UDM_SETBUDDY, reinterpret_cast<WPARAM>(mHwnd), 0));
 }
 
-/*!
- * \brief blah
- *
- * blah
- */
-
 void DcxUpDown::setRange32(const int iLow, const int iHigh) noexcept
 {
 	SendMessage(m_Hwnd, UDM_SETRANGE32, gsl::narrow_cast<WPARAM>(iLow), gsl::narrow_cast<LPARAM>(iHigh));
@@ -257,12 +230,6 @@ void DcxUpDown::setRange32(const Dcx::range_t<int> &r) noexcept
 	SendMessage(m_Hwnd, UDM_SETRANGE32, gsl::narrow_cast<WPARAM>(r.b), gsl::narrow_cast<LPARAM>(r.e));
 }
 
-/*!
- * \brief blah
- *
- * blah
- */
-
 //std::pair<int, int> DcxUpDown::getRange32() const noexcept
 //{
 //	int iMin{}, iMax{};
@@ -272,50 +239,26 @@ void DcxUpDown::setRange32(const Dcx::range_t<int> &r) noexcept
 
 Dcx::range_t<int> DcxUpDown::getRange32() const noexcept
 {
-	Dcx::range_t<int> t{};
+	Dcx::range_t<int> t;
 	if (m_Hwnd)
 		SendMessage(m_Hwnd, UDM_GETRANGE32, reinterpret_cast<WPARAM>(&t.b), reinterpret_cast<LPARAM>(&t.e));
 	return t;
 }
-
-/*!
- * \brief blah
- *
- * blah
- */
 
 int DcxUpDown::setBase(const int iBase) noexcept
 {
 	return gsl::narrow_cast<int>(SendMessage(m_Hwnd, UDM_SETBASE, gsl::narrow_cast<WPARAM>(iBase), 0));
 }
 
-/*!
- * \brief blah
- *
- * blah
- */
-
 int DcxUpDown::getBase() const noexcept
 {
 	return gsl::narrow_cast<int>(SendMessage(m_Hwnd, UDM_GETBASE, 0U, 0));
 }
 
-/*!
- * \brief blah
- *
- * blah
- */
-
 int DcxUpDown::setPos32(const INT nPos) noexcept
 {
 	return gsl::narrow_cast<int>(SendMessage(m_Hwnd, UDM_SETPOS32, 0U, gsl::narrow_cast<LPARAM>(nPos)));
 }
-
-/*!
- * \brief blah
- *
- * blah
- */
 
 int DcxUpDown::getPos32(const LPBOOL pfError) const noexcept
 {
