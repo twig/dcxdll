@@ -182,6 +182,8 @@ void DcxText::parseCommandRequest(const TString& input)
 			this->InvalidateParentRect(m_Hwnd);
 			this->redrawWindow();
 		}
+		else
+			InvalidateRect(m_Hwnd, nullptr, FALSE); // possible fix for formatted text not being shown correctly
 	}
 	//xdid -t [NAME] [ID] [SWITCH] [TEXT]
 	else if (flags[TEXT('t')])
@@ -195,6 +197,8 @@ void DcxText::parseCommandRequest(const TString& input)
 			this->InvalidateParentRect(m_Hwnd);
 			this->redrawWindow();
 		}
+		else
+			InvalidateRect(m_Hwnd, nullptr, FALSE); // possible fix for formatted text not being shown correctly
 	}
 	// This is to avoid invalid flag message. (MUST be last)
 	// xdid -r [NAME] [ID] [SWITCH]
