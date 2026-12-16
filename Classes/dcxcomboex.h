@@ -62,7 +62,6 @@ public:
 
 	[[nodiscard]] HIMAGELIST getImageList( ) const noexcept;
 	void setImageList( const HIMAGELIST himl ) noexcept;
-	//static HIMAGELIST createImageList( );
 
 	bool matchItemText( const int nItem, const TString &search, const DcxSearchTypes &SearchType ) const;
 	bool matchItemText(const int nItem, const dcxSearchData &srch_data) const;

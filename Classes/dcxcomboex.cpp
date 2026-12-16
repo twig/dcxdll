@@ -66,7 +66,6 @@ DcxComboEx::DcxComboEx(const UINT ID, gsl::strict_not_null<DcxDialog* const> p_D
 		this->m_exEdit.cHwnd = m_Hwnd;
 		this->m_exEdit.pHwnd = mParentHwnd;
 
-		//SetWindowLong( this->m_EditHwnd, GWL_STYLE, GetWindowLong( this->m_EditHwnd, GWL_STYLE ));// | ES_AUTOHSCROLL );
 		this->m_exEdit.OldProc = SubclassWindow(this->m_EditHwnd, DcxComboEx::ComboExEditProc);
 		SetWindowLongPtr(this->m_EditHwnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(&this->m_exEdit));
 	}
@@ -114,12 +113,6 @@ DcxComboEx::DcxComboEx(const UINT ID, gsl::strict_not_null<DcxDialog* const> p_D
 		EnableWindow(m_Hwnd, FALSE);
 	}
 }
-
-/*!
-* \brief blah
-*
-* blah
-*/
 
 DcxComboEx::~DcxComboEx() noexcept
 {
@@ -390,7 +383,7 @@ void DcxComboEx::parseCommandRequest(const TString& input)
 		if (!xflags[TEXT('M')])
 			throw Dcx::dcxException(TEXT("Unknown flags %"), input.gettok(5));
 
-		Dcx::CallOnRange(tsRows, this->getCount(), 1, [this, info](int nRow) {
+		Dcx::CallOnRange(tsRows, gsl::narrow_cast<int>(this->getCount()), 1, [this, info](int nRow) {
 
 			COMBOBOXEXITEM cbei{ CBEIF_LPARAM, nRow };
 
@@ -456,7 +449,7 @@ void DcxComboEx::parseCommandRequest(const TString& input)
 			//}
 
 			// delete in reverse order.
-			const auto vRanges = Dcx::sortRanges(Ns, nItems, true);
+			const auto vRanges = Dcx::sortRanges(Ns, gsl::narrow_cast<int>(nItems), true);
 			for (const auto& r : vRanges)
 			{
 				for (auto it = r.rbegin(); it; ++it)
@@ -1224,6 +1217,7 @@ void DcxComboEx::toXml(TiXmlElement* const xml) const
 	if (cbi.iIndent > 0)
 		xml->SetAttribute("indent", cbi.iIndent);
 
+	if (!dcx_testflag(dcxGetWindowStyle(m_Hwnd), CBS_SIMPLE))
 	{
 		RECT rc{};
 		SendMessage(m_Hwnd, CB_GETDROPPEDCONTROLRECT, 0, reinterpret_cast<LPARAM>(&rc));
@@ -1282,8 +1276,6 @@ void DcxComboEx::fromXml(const TiXmlElement* xDcxml, const TiXmlElement* xThis)
 		this->setEditboxContents(tsArgs, queryIntAttribute(xThis, "icon") - 1, queryIntAttribute(xThis, "state") - 1, queryIntAttribute(xThis, "overlay"), queryIntAttribute(xThis, "indent"));
 
 	{
-		int nPos{};
-
 		// xdid -a [NAME] [ID] [N] [INDENT] [ICON] [STATE] [OVERLAY] Item Text
 		// xdid -a [NAME] [ID] [N] [+FLAGS] [ARGS]
 		// 
@@ -1302,7 +1294,7 @@ void DcxComboEx::fromXml(const TiXmlElement* xDcxml, const TiXmlElement* xThis)
 			const auto iState = queryIntAttribute(xItem, "state") - 1; // == iSelectedImage
 			const auto iIndent = queryIntAttribute(xItem, "ident");
 
-			nPos = addItems(nPos, iIcon, iState, iIndent, tsFlags, tsArgs);
+			const auto nPos = addItems(-1, iIcon, iState, iIndent, tsFlags, tsArgs);
 
 			if (!tsMark.empty() && nPos > 0)
 			{
