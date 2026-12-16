@@ -1427,7 +1427,8 @@ BOOL MultiCombo_DrawItem(HWND mHwnd, LPDRAWITEMSTRUCT lpdis)
 			SetTextColor(lpdis->hDC, lpdcxcci->m_clrText);
 
 			//this->ctrlDrawText(lpdis->hDC, txt, &rcItem, DT_SINGLELINE | DT_CENTER | DT_VCENTER);
-			DrawText(lpdis->hDC, txt.to_chr(), gsl::narrow_cast<int>(txt.len()), &rcItem, DT_SINGLELINE | DT_CENTER | DT_VCENTER | DT_NOPREFIX);
+			//DrawText(lpdis->hDC, txt.to_chr(), gsl::narrow_cast<int>(txt.len()), &rcItem, DT_SINGLELINE | DT_CENTER | DT_VCENTER | DT_NOPREFIX);
+			DrawText(lpdis->hDC, txt.to_chr(), gsl::narrow_cast<int>(std::min(txt.len(),3U)), &rcItem, DT_SINGLELINE | DT_CENTER | DT_VCENTER | DT_NOPREFIX);
 		}
 
 		MoveToEx(lpdis->hDC, rcItem.left, rcItem.top, nullptr);

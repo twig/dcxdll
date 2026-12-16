@@ -640,8 +640,11 @@ void DcxMultiCombo::toXml(TiXmlElement* const xml) const
 
 	__super::toXml(xml);
 
-	const TString wtext(TGetWindowText(m_Hwnd));
-	xml->SetAttribute("caption", wtext.c_str());
+	{
+		const TString wtext(TGetWindowText(m_Hwnd));
+		xml->SetAttribute("caption", wtext.c_str());
+	}
+
 	xml->SetAttribute("styles", getStyles().c_str());
 
 	// Ook: unfinished!
@@ -684,6 +687,12 @@ void DcxMultiCombo::toXml(TiXmlElement* const xml) const
 		[[fallthrough]];
 	case MCS_LISTBOX:
 	{
+		{
+			TString tsSel;
+			tsSel.addtok(this->getCurSel());
+			xml->SetAttribute("selected", tsSel.c_str());
+		}
+
 		const int nCnt = this->getCount();
 
 		if (nCnt < 1)
@@ -698,8 +707,6 @@ void DcxMultiCombo::toXml(TiXmlElement* const xml) const
 			xChild.SetAttribute("text", ItemData.m_tsItemText.c_str());
 			if (ItemData.m_clrItem != CLR_INVALID)
 				setColourAttribute(&xChild, "textbgcolour", ItemData.m_clrItem);
-			//if (ItemData.m_clrText != CLR_INVALID)
-			//	xChild.SetAttribute("textcolour", ItemData.m_clrText);
 
 			xDrop.InsertEndChild(xChild);
 		}
@@ -735,28 +742,11 @@ void DcxMultiCombo::fromXml(const TiXmlElement* xDcxml, const TiXmlElement* xThi
 	__super::fromXml(xDcxml, xThis);
 
 	// Ook: unfinished!
-	const TString wtext(queryAttribute(xThis, "caption"));
-	SetWindowText(m_Hwnd, wtext.to_chr());
 
 	if (auto xDrop = xThis->FirstChildElement("drop"); xDrop)
 	{
 		if (auto xCtrl = xDrop->FirstChildElement("control"); xCtrl)
 		{
-			//TString tsID(queryAttribute(xCtrl, "id"));
-			//// ID is NOT a number!
-			//if (tsID.empty()) // no id, generate one.
-			//	tsID.addtok(getParentDialog()->getUniqueID());
-			//
-			//const auto iX = queryIntAttribute(xCtrl, "x");
-			//const auto iY = queryIntAttribute(xCtrl, "y");
-			//const auto iWidth = queryIntAttribute(xCtrl, "width");
-			//const auto iHeight = queryIntAttribute(xCtrl, "height");
-			//auto szType = queryAttribute(xCtrl, "type", "missing");
-			//auto szStyles = queryAttribute(xCtrl, "styles");
-			//
-			//TString tsInput;
-			//_ts_sprintf(tsInput, TEXT("% % % % % % %"), tsID, szType, iX, iY, iWidth, iHeight, szStyles);
-
 			TString tsInput(queryAttribute(xCtrl, "id"));
 			// ID is NOT a number!
 			if (tsInput.empty()) // no id, generate one.
@@ -784,14 +774,6 @@ void DcxMultiCombo::fromXml(const TiXmlElement* xDcxml, const TiXmlElement* xThi
 			{
 				//clr txt bg
 
-				//const TString tsText(queryAttribute(xItem, "text"));
-				//COLORREF clrBgText{ CLR_INVALID };
-				//
-				//if (const auto tmp = queryColourAttribute(xItem, "textbgcolour"); tmp != CLR_INVALID)
-				//	clrBgText = tmp;
-				//
-				//addItem(clrBgText, tsText);
-
 				const TString tsText(queryAttribute(xItem, "text"));
 				const COLORREF clrBgText{ queryColourAttribute(xItem, "textbgcolour") };
 
@@ -799,6 +781,12 @@ void DcxMultiCombo::fromXml(const TiXmlElement* xDcxml, const TiXmlElement* xThi
 			}
 		}
 	}
+
+	if (const auto nSel = queryIntAttribute(xThis, "selected", -1); (nSel >= 0) && (nSel < this->getCount()))
+		this->setCurSel(nSel);
+
+	const TString wtext(queryAttribute(xThis, "caption"));
+	SetWindowText(m_Hwnd, wtext.to_chr());
 }
 
 const TString DcxMultiCombo::getStyles(void) const
