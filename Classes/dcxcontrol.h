@@ -491,6 +491,9 @@ public:
 
 	bool updateLayout(RECT& rc, bool bForce = false);
 
+	void MarkAsBuddy(DcxControl* ctrlUpDown) noexcept { m_CtrlUpdownBuddy = ctrlUpDown; }
+	DcxControl* getMarkedUpDown() const noexcept { return m_CtrlUpdownBuddy; }
+
 	virtual void HandleDragDrop(int x, int y) noexcept;
 	virtual void HandleDragMove(int x, int y) noexcept;
 
@@ -516,6 +519,8 @@ protected:
 	gsl::strict_not_null<DcxDialog*> m_pParentDialog;	//!< Parent DcxDialog object
 
 	std::unique_ptr<LayoutManager> m_pLayoutManager; //!< Layout Manager Object
+
+	DcxControl* m_CtrlUpdownBuddy{};
 
 	HFONT m_hFont{ nullptr };					//!< Control Font
 
